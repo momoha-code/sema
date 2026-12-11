@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>SEMA</title>
-<meta name="claude:search" content="SEMA est un jeu de labyrinthe et de poursuite pour toute la famille, petits et grands. On choisit son personnage, on mange tous les burgers, tacos et kebabs d'un grand labyrinthe pendant que les autres, devenus des diablotins à cornes, nous poursuivent, chacun avec son pouvoir : gros prout, boule supersonique, ombre éclair, saut par-dessus les murs, boule de feu, invisibilité, glaçon. Une ville par niveau, de Drancy à Paris, et un gros rot pour assommer les méchants. Clavier ou doigt.">
+<meta name="claude:search" content="SEMA est un jeu de labyrinthe et de poursuite pour toute la famille, petits et grands. On choisit son personnage, on mange tous les burgers, tacos et kebabs d'un grand labyrinthe pendant que les autres, devenus des diablotins à cornes, nous poursuivent, chacun avec son pouvoir : gros prout, boule supersonique, ombre éclair, saut par-dessus les murs, boule de feu, invisibilité, glaçon. Une ville par niveau, de Drancy à Paris, avec ses lieux (Mamagaya, Tasty Crousty, Iqra, Le Mac Hallal, Le Mistral, Institut D'CLIC), des commandes à livrer, des alertes météo, une musique qui s'emballe, trois étoiles par ville et un classement de la famille. Clavier ou doigt.">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,6 +102,23 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
 .ville.grande { font-size: 1.7rem; }
 .ville.sortie { border-color: #111; background: linear-gradient(to top right, transparent calc(50% - .11em), #e2001a calc(50% - .11em), #e2001a calc(50% + .11em), transparent calc(50% + .11em)), #fff; }
 
+/* La tournée et le classement, sur l'accueil */
+#total-etoiles { margin-left: auto; font-family: var(--texte); font-weight: 500; font-size: .95rem; color: var(--soleil); }
+#tournee { display: flex; flex-wrap: wrap; gap: 10px; }
+.etape { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 10px 8px; border-radius: 16px; border: 4px solid transparent; background: var(--nuit-2); color: var(--creme); font-size: .95rem; }
+.etape[aria-pressed="true"] { border-color: var(--soleil); background: #1d6a50; }
+.etape.ferme { opacity: .6; border: 3px dashed #6fa58c; background: transparent; }
+.etape.ferme .etoiles { font-size: .78rem; color: #bcd9c8; }
+.etoile { width: 20px; height: 20px; display: inline-block; vertical-align: middle; }
+.etoiles { display: flex; gap: 2px; min-height: 20px; align-items: center; }
+#classement { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; max-width: 900px; }
+#classement li { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--nuit-2); }
+#classement .rang { grid-row: 1 / 3; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--soleil); color: var(--encre); display: grid; place-items: center; font-weight: 700; }
+#classement li:nth-child(n+2) .rang { background: #2b6b55; color: var(--creme); }
+#classement img, #classement .sans { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #0a2a1f; }
+#classement b { font-family: var(--titre); font-weight: 600; font-size: 1.1rem; line-height: 1.1; align-self: end; }
+#classement li > span:last-child { font-size: .88rem; color: #bcd9c8; line-height: 1.2; align-self: start; font-variant-numeric: tabular-nums; }
+
 /* ---------- Jeu ---------- */
 #jeu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden; }
 #toile { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
@@ -111,6 +128,19 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
 .hud b { display: block; font-family: var(--titre); font-weight: 600; font-size: 1.3rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
 #hud-tete { width: 56px; height: 56px; border-radius: 50%; border: 4px solid var(--soleil); display: block; }
 #hud-ville { font-size: .95rem; }
+.fievre { display: block; width: 92px; height: 7px; margin-top: 4px; border-radius: 99px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.fievre i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffd23f, #ff6b5e); transition: width .15s linear; }
+.hud #hud-multi { font-size: 1.7rem; color: #8fb3a2; min-width: 2.1ch; text-align: center; }
+.hud #hud-multi.chaud { color: var(--soleil); }
+.hud #hud-multi.feu { color: #ff6b5e; animation: battre .35s ease-in-out infinite alternate; }
+@keyframes battre { from { transform: scale(1); } to { transform: scale(1.22); } }
+#infos { position: absolute; top: 70px; top: calc(max(8px, env(safe-area-inset-top)) + 62px); left: 50%; transform: translateX(-50%); max-width: 96vw; padding: 4px 16px; border-radius: 99px; background: rgba(10, 32, 26, .84); color: var(--creme); font-weight: 500; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+#infos.urgent { background: #b3261e; animation: battre .3s ease-in-out infinite alternate; transform-origin: center; left: 0; right: 0; margin: 0 auto; width: max-content; transform: none; }
+#alerte { position: absolute; top: 21%; left: 50%; width: max-content; max-width: min(92vw, 760px); padding: 12px 24px; border-radius: 20px; border: 4px solid var(--soleil); background: var(--creme); color: var(--encre); font-family: var(--titre); font-weight: 600; font-size: clamp(1.05rem, 2.7vw, 1.55rem); line-height: 1.2; text-align: center; box-shadow: 0 7px 0 rgba(0, 0, 0, .35); pointer-events: none; animation: alerte 3.4s both; }
+#alerte.meteo { border-color: #3ec1ff; }
+#alerte.pointe { border-color: var(--corail); background: #ffe6e2; }
+@keyframes alerte { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 7% { opacity: 1; transform: translateX(-50%) scale(1.08); } 13% { transform: translateX(-50%) scale(1); } 85% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(1); } }
+@media (prefers-reduced-motion: reduce) { #alerte { animation: none; transform: translateX(-50%); } .hud #hud-multi.feu, #infos.urgent { animation: none; } }
 #hud-vies { display: flex; align-items: center; gap: 3px; }
 #hud-vies svg { width: 20px; height: 20px; }
 .hud .rond { width: 38px; height: 38px; border-radius: 50%; border: 0; background: #2b6b55; display: grid; place-items: center; padding: 0; }
@@ -154,6 +184,15 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
 .liste.serre { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .liste.serre .diable, .liste.serre img { width: 56px; height: 56px; }
 .liste.serre img { border-width: 4px; }
+.panneau .defis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.panneau .defis li { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.panneau .defis li.non { color: #8a8470; }
+.panneau .etoiles.grandes { gap: 6px; }
+.panneau .etoiles.grandes .etoile { width: 54px; height: 54px; animation: etoile .5s both; }
+.panneau .etoiles.grandes .etoile:nth-child(2) { animation-delay: .18s; }
+.panneau .etoiles.grandes .etoile:nth-child(3) { animation-delay: .36s; }
+@keyframes etoile { from { opacity: 0; transform: scale(2.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .panneau .etoiles.grandes .etoile { animation: none; } }
 .panneau .medaille { align-self: flex-start; padding: 4px 14px; border-radius: 99px; background: var(--soleil); color: var(--encre); font-family: var(--titre); font-weight: 600; }
 .panneau .route { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 1.25rem; }
 .panneau .route .fleche { font-size: 1.5rem; color: #2f8a5a; }
@@ -167,7 +206,11 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
   .hud .bloc { padding: 5px 8px; gap: 7px; }
   .hud b { font-size: 1.1rem; }
   #hud-tete { width: 40px; height: 40px; border-width: 3px; }
-  #hud-ville { font-size: .72rem; }
+  #hud-ville { display: none; }
+  .hud { gap: 5px; padding-left: 6px; padding-right: 6px; }
+  .fievre { width: 54px; height: 6px; }
+  .hud #hud-multi { font-size: 1.25rem; }
+  #infos { font-size: .82rem; top: calc(max(8px, env(safe-area-inset-top)) + 54px); }
   .hud .rond { width: 34px; height: 34px; }
   .puce { width: 36px; height: 36px; border-width: 3px; }
   #mechants { gap: 12px 6px; max-width: calc(100% - 120px); }
@@ -188,7 +231,7 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
   <header class="titre">
     <p class="sur">Le grand labyrinthe de la famille</p>
     <h1>S<span>E</span>M<span>A</span></h1>
-    <p class="regle">Mange tous les burgers, tacos et kebabs, de Drancy jusqu'à Paris. Les autres te poursuivent, et chacun a son pouvoir.</p>
+    <p class="regle">Mange tout, livre les commandes de Mamagaya ou du Mac Hallal, et sème les autres de Drancy jusqu'à Paris. Trois étoiles à gagner dans chaque ville.</p>
   </header>
   <section>
     <h2><span class="num">1</span>Qui veux-tu être ?</h2>
@@ -214,17 +257,25 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
     <h2><span class="num">2</span>Quelle difficulté ?</h2>
     <div class="diffs" id="diffs"></div>
   </section>
+  <section>
+    <h2><span class="num">3</span>D'où pars-tu ?<span id="total-etoiles"></span></h2>
+    <div id="tournee"></div>
+  </section>
   <div class="lancer">
     <button id="jouer" disabled>Jouer</button>
     <p id="record"></p>
   </div>
-  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran. Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi.</p>
+  <section id="bloc-classement" hidden>
+    <h2 id="titre-classement">Le classement de la famille</h2>
+    <ol id="classement"></ol>
+  </section>
+  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran. Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi. Le bouton du son a trois positions : avec musique, sans musique, silence.</p>
 </main>
 
 <div id="jeu" hidden>
   <canvas id="toile"></canvas>
   <div class="hud">
-    <div class="bloc"><img id="hud-tete" alt=""><div><span class="etq">Score</span><b id="hud-score">0</b></div></div>
+    <div class="bloc"><img id="hud-tete" alt=""><div><span class="etq">Score</span><b id="hud-score">0</b><span class="fievre"><i id="hud-fievre"></i></span></div><b id="hud-multi">×1</b></div>
     <div class="bloc"><span class="ville" id="hud-ville">Drancy</span><div><span class="etq" id="hud-niveau">Niveau 1</span><b id="hud-reste">0</b></div></div>
     <div class="bloc"><span id="hud-vies"></span>
       <button class="rond" id="b-son" aria-label="Couper ou remettre le son"></button>
@@ -232,6 +283,8 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
       <button class="rond" id="b-pause" aria-label="Pause"></button>
     </div>
   </div>
+  <div id="infos" hidden></div>
+  <div id="alerte" hidden></div>
   <div id="mechants"></div>
   <button id="b-rot" aria-label="Gros rot : assomme les méchants autour de toi"><span>BURP</span></button>
   <canvas id="carte" hidden></canvas>
@@ -242,7 +295,7 @@ h2 .num { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; backgroun
 <script>
 (() => {
 'use strict';
-// SEMA : jeu de labyrinthe et de poursuite de la famille (version 3 : tournée des villes, gros rot, prout, boule, ombre).
+// SEMA : jeu de labyrinthe et de poursuite de la famille (version 4 : lieux et commandes à livrer, météo, musique, étoiles et classement).
 // Les personnages viennent de PHOTOS : { cle: { nom, choix: image de l'écran de choix, mechant: [images du méchant] } }.
 // Tout prénom déposé dans <DRIVE>\Photos\Icones devient un personnage au prochain build (voir sources\icones.py).
 // Les joueurs ajoutés depuis la page sont gardés dans le navigateur (clé CLE_INV).
@@ -320,10 +373,10 @@ const persoDe = id => tous().find(p => p.id === id);
 // maxPouv : pouvoirs en cours en même temps ; ecart : secondes entre deux annonces ; sortie : secondes entre deux sorties de la maison ;
 // rot : plats à manger pour remplir la jauge du gros rot ; aide : une couronne de secours après deux vies perdues dans la même ville.
 const DIFFS = {
-  mini: { nom: 'Tout-petits', detail: 'Dès 4 ans : petit labyrinthe, 6 vies, 3 méchants tout doux.', cw: 10, ch: 7, vies: 6, vHero: 5.0, vEnn: 0.50, couronne: 12, nbCour: 4, ennemis: 3, maxEnn: 4, cdMul: 2.3, hasard: 0.40, chasse: 8, balade: 8, vTir: 6, gel: 0.6, meche: 2.2, maxPouv: 1, ecart: 4, sortie: 4.5, rot: 28, nuage: 4, aide: true },
-  facile: { nom: 'Facile', detail: 'Petit labyrinthe, 5 vies, 4 méchants tranquilles.', cw: 12, ch: 8, vies: 5, vHero: 5.2, vEnn: 0.56, couronne: 10, nbCour: 5, ennemis: 4, maxEnn: 6, cdMul: 1.9, hasard: 0.25, chasse: 10, balade: 7, vTir: 7, gel: 0.7, meche: 1.9, maxPouv: 1, ecart: 3, sortie: 3.6, rot: 38, nuage: 5, aide: true },
-  normal: { nom: 'Normal', detail: 'Grand labyrinthe, 4 vies, 5 méchants malins.', cw: 16, ch: 11, vies: 4, vHero: 5.8, vEnn: 0.66, couronne: 8.5, nbCour: 6, ennemis: 5, maxEnn: 7, cdMul: 1.5, hasard: 0.12, chasse: 14, balade: 6.5, vTir: 9.5, gel: 1.0, meche: 1.5, maxPouv: 2, ecart: 2, sortie: 2.6, rot: 52, nuage: 5, aide: false },
-  difficile: { nom: 'Difficile', detail: 'Labyrinthe géant, 3 vies, 7 méchants déchaînés.', cw: 20, ch: 14, vies: 3, vHero: 6.0, vEnn: 0.77, couronne: 7, nbCour: 7, ennemis: 7, maxEnn: 9, cdMul: 1.2, hasard: 0.05, chasse: 18, balade: 5, vTir: 11.5, gel: 1.2, meche: 1.2, maxPouv: 3, ecart: 1.2, sortie: 2.0, rot: 66, nuage: 6, aide: false }
+  mini: { nom: 'Tout-petits', detail: 'Dès 4 ans : petit labyrinthe, 6 vies, 3 méchants tout doux.', cw: 10, ch: 7, vies: 6, vHero: 5.0, vEnn: 0.50, couronne: 12, nbCour: 4, ennemis: 3, maxEnn: 4, cdMul: 2.3, hasard: 0.40, chasse: 8, balade: 8, vTir: 6, gel: 0.6, meche: 2.2, maxPouv: 1, ecart: 4, sortie: 4.5, rot: 28, nuage: 4, aide: true, bat: 2, pointe: 0, meteo: ['kebabs', 'canicule', 'vent'], gapMeteo: 24, delai: 3.6, delaiPlus: 14 },
+  facile: { nom: 'Facile', detail: 'Petit labyrinthe, 5 vies, 4 méchants tranquilles.', cw: 12, ch: 8, vies: 5, vHero: 5.2, vEnn: 0.56, couronne: 10, nbCour: 5, ennemis: 4, maxEnn: 6, cdMul: 1.9, hasard: 0.25, chasse: 10, balade: 7, vTir: 7, gel: 0.7, meche: 1.9, maxPouv: 1, ecart: 3, sortie: 3.6, rot: 38, nuage: 5, aide: true, bat: 3, pointe: 150, meteo: ['kebabs', 'canicule', 'vent', 'pluie'], gapMeteo: 20, delai: 2.8, delaiPlus: 10 },
+  normal: { nom: 'Normal', detail: '4 vies, 5 méchants malins, orages et brouillard.', cw: 13, ch: 9, vies: 4, vHero: 5.8, vEnn: 0.61, couronne: 9, nbCour: 6, ennemis: 5, maxEnn: 7, cdMul: 1.5, hasard: 0.12, chasse: 14, balade: 6.5, vTir: 9.5, gel: 1.0, meche: 1.5, maxPouv: 2, ecart: 2.2, sortie: 3.0, rot: 42, nuage: 5, aide: true, bat: 4, pointe: 120, meteo: ['kebabs', 'canicule', 'vent', 'pluie', 'orage', 'brouillard'], gapMeteo: 16, delai: 2.2, delaiPlus: 7 },
+  difficile: { nom: 'Difficile', detail: 'Grand labyrinthe, 4 vies, 7 méchants déchaînés, météo folle.', cw: 16, ch: 11, vies: 4, vHero: 6.0, vEnn: 0.70, couronne: 7, nbCour: 7, ennemis: 7, maxEnn: 9, cdMul: 1.35, hasard: 0.06, chasse: 16, balade: 5.5, vTir: 11.5, gel: 1.2, meche: 1.2, maxPouv: 3, ecart: 1.4, sortie: 2.4, rot: 52, nuage: 6, aide: false, bat: 5, pointe: 110, meteo: ['kebabs', 'vent', 'pluie', 'orage', 'brouillard', 'orage', 'brouillard'], gapMeteo: 12, delai: 1.9, delaiPlus: 6 }
 };
 // Les décors. titre(v) fabrique le nom du niveau avec la ville ; amb : poussières d'ambiance qui flottent devant le décor.
 const THEMES = [
@@ -360,7 +413,8 @@ const J = {
   portails: [], tPortail: 0, cfg: null, theme: THEMES[0], vHero: 6, manuel: false, sonAlt: 0,
   tirs: [], leurres: [], flaques: [], ondes: [], bombes: [], nuages: [], secousse: 0,
   ville: VILLES[0], titre: '', jauge: 0, serie: 0, tSerie: 0, tAnnonce: 0, tGag: 4, tGuide: 0, guide: null, gelImpact: 0, bonusPeur: 0,
-  pertes: 0, aideDonnee: false, verrou: -1, cartes: {}, fixes: {}, piste: [], amb: [], coupable: '', stats: { croques: 0, pets: 0, rots: 0, pertes: 0, t0: 0 }
+  pertes: 0, aideDonnee: false, verrou: -1, cartes: {}, fixes: {}, piste: [], amb: [], coupable: '', stats: { croques: 0, pets: 0, rots: 0, pertes: 0, t0: 0 },
+  lieux: [], cmd: null, livreur: 0, guideCmd: null, fievre: 0, stress: 0, tVille: 0, pointe: false, meteo: null, tMeteo: 20, cadeaux: [], eclairs: [], foudre: null, flash: 0, defis: [], etoiles: 0, depart: 1, partieId: 0
 };
 let L = null, S = 40, T = 40, F = 40, dpr = 1, vw = 0, vh = 0, qualite = 1;
 let fond = null, fondCle = '', mini = null, vignette = null;
@@ -369,7 +423,7 @@ const cam = { x: 0, y: 0 };
 const cv = $('#toile'), c = cv.getContext('2d');
 const zone = $('#jeu');
 let particules = [];
-const sprites = { miam: [], couronne: null, cadeau: null, coeur: null, piment: null, halo: null, nuage: null, tetes: {} };
+const sprites = { miam: [], couronne: null, cadeau: null, coeur: null, piment: null, sac: null, halo: null, nuage: null, masque: null, tetes: {} };
 
 // ---------- Sons ----------
 let AC = null;
@@ -398,7 +452,7 @@ function bruit(d, vol, freq) {
   } catch (e) { }
 }
 const SONS = {
-  miam() { J.sonAlt = (J.sonAlt + 1) % 4; note([520, 620, 700, 620][J.sonAlt], 0, 0.06, 'triangle', 0.07); },
+  miam() { J.sonAlt = (J.sonAlt + 1) % 4; note([520, 620, 700, 620][J.sonAlt] * (1 + (multi() - 1) * 0.11), 0, 0.06, 'triangle', 0.07); },   // plus l'appétit monte, plus ça chante aigu
   couronne() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.13, 'square', 0.05)); },
   attrape() { note(300, 0, 0.25, 'sawtooth', 0.06, 1200); note(1200, 0.2, 0.12, 'square', 0.04); },
   touche() { note(500, 0, 0.5, 'sawtooth', 0.08, 70); note(250, 0.15, 0.5, 'square', 0.05, 50); },
@@ -430,20 +484,43 @@ const SONS = {
   ploc() { note(210, 0, 0.16, 'square', 0.09, 70); bruit(0.2, 0.12, 300); },
   ombre() { note(640, 0, 0.6, 'sine', 0.08, 80); bruit(0.6, 0.04, 400); },
   piment() { [660, 880, 1100, 1320].forEach((f, i) => note(f, i * 0.05, 0.1, 'sawtooth', 0.05)); },
-  serie() { note(880, 0, 0.1, 'triangle', 0.07); note(1320, 0.09, 0.16, 'triangle', 0.07); }
+  serie() { note(880, 0, 0.1, 'triangle', 0.07); note(1320, 0.09, 0.16, 'triangle', 0.07); },
+  commande() { [988, 1319, 988, 1319].forEach((f, i) => note(f, i * 0.09, 0.08, 'square', 0.05)); },
+  ouf() { note(1200, 0, 0.12, 'sine', 0.07, 1900); },
+  meteo() { note(300, 0, 0.5, 'sine', 0.07, 600); bruit(0.6, 0.05, 900); },
+  tonnerre() { bruit(0.9, 0.22, 140); note(70, 0, 0.8, 'sawtooth', 0.07, 30); },
+  sirene() { for (let i = 0; i < 4; i++) note(i % 2 ? 620 : 880, i * 0.2, 0.19, 'square', 0.06); },
+  etoile() { [784, 1047, 1319, 1568].forEach((f, i) => note(f, i * 0.08, 0.16, 'triangle', 0.07)); }
 };
 function son(n) { if (SONS[n]) SONS[n](); }
 
 // ---------- Labyrinthe ----------
-function creerLaby(cw, ch, seed) {
+function creerLaby(cw, ch, seed, nbBat, nbCour) {
   const Rg = rng(seed), W = cw * 2 + 1, H = ch * 2 + 1, g = new Uint8Array(W * H).fill(1);
   const id = (x, y) => y * W + x;
+  const hc = cw >> 1, hr = ch >> 1;
+  const cour = [[1, 1], [cw - 2, 1], [1, ch - 2], [cw - 2, ch - 2], [cw >> 2, hr], [cw - 1 - (cw >> 2), hr], [hc, 1]].slice(0, nbCour || 4);
+  // les bâtiments : des blocs de deux cases de large que le labyrinthe contourne, avec une porte en dessous
+  const pris = new Uint8Array(cw * ch), bloc = new Uint8Array(cw * ch), blocs = [];
+  const garder = (x, y) => { if (x >= 0 && y >= 0 && x < cw && y < ch) pris[y * cw + x] = 1; };
+  for (let a = -1; a <= 1; a++) { garder(hc + a, hr); garder(hc + a, hr - 1); garder(hc + a, ch - 1); }
+  for (const k of cour.concat([[0, hr], [cw - 1, hr], [cw >> 2, 0], [cw - 1 - (cw >> 2), ch - 1]])) garder(k[0], k[1]);
+  for (let essai = 0; essai < 400 && blocs.length < (nbBat || 0); essai++) {
+    const bx = 1 + ((Rg() * (cw - 3)) | 0), by = 1 + ((Rg() * (ch - 3)) | 0);
+    if (bx + 1 > cw - 2 || by > ch - 3 || by < 1) continue;
+    let ok = !pris[by * cw + bx] && !pris[by * cw + bx + 1];
+    for (let x = bx - 1; x <= bx + 2 && ok; x++) for (let y = by - 1; y <= by + 1; y++) if (x >= 0 && y >= 0 && x < cw && y < ch && bloc[y * cw + x]) { ok = false; break; }
+    if (!ok) continue;
+    bloc[by * cw + bx] = bloc[by * cw + bx + 1] = 1;
+    blocs.push({ x0: bx * 2, y0: by * 2, px: bx * 2 + 2, py: by * 2 + 3 });
+  }
   const vu = new Uint8Array(cw * ch);
-  const pile = [[cw >> 1, ch >> 1, -1]];
-  vu[(ch >> 1) * cw + (cw >> 1)] = 1; g[id((cw >> 1) * 2 + 1, (ch >> 1) * 2 + 1)] = 0;
+  const pile = [[hc, hr, -1]];
+  vu[hr * cw + hc] = 1; g[id(hc * 2 + 1, hr * 2 + 1)] = 0;
+  const dedans = (x, y) => x >= 0 && y >= 0 && x < cw && y < ch && !bloc[y * cw + x];
   while (pile.length) {
     const top = pile[pile.length - 1], x = top[0], y = top[1], dp = top[2], libres = [];
-    for (let d = 0; d < 4; d++) { const nx = x + D4[d].x, ny = y + D4[d].y; if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && !vu[ny * cw + nx]) libres.push(d); }
+    for (let d = 0; d < 4; d++) { const nx = x + D4[d].x, ny = y + D4[d].y; if (dedans(nx, ny) && !vu[ny * cw + nx]) libres.push(d); }
     if (!libres.length) { pile.pop(); continue; }
     let d = libres[(Rg() * libres.length) | 0];
     if (dp >= 0 && libres.indexOf(dp) >= 0 && Rg() < 0.5) d = dp;
@@ -454,22 +531,25 @@ function creerLaby(cw, ch, seed) {
   const ouvert = (x, y, d) => g[id(x * 2 + 1 + D4[d].x, y * 2 + 1 + D4[d].y)] === 0;
   // aucun cul-de-sac : chaque case garde au moins deux sorties
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+    if (bloc[y * cw + x]) continue;
     let n = 0; for (let d = 0; d < 4; d++) if (ouvert(x, y, d)) n++;
     if (n <= 1) {
       const cand = [];
-      for (let d = 0; d < 4; d++) { const nx = x + D4[d].x, ny = y + D4[d].y; if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && !ouvert(x, y, d)) cand.push(d); }
+      for (let d = 0; d < 4; d++) { const nx = x + D4[d].x, ny = y + D4[d].y; if (dedans(nx, ny) && !ouvert(x, y, d)) cand.push(d); }
       if (cand.length) { const d = cand[(Rg() * cand.length) | 0]; g[id(x * 2 + 1 + D4[d].x, y * 2 + 1 + D4[d].y)] = 0; }
     }
   }
   // quelques passages de plus, pour pouvoir semer les méchants
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) for (let d = 0; d < 2; d++) {
     const nx = x + D4[d].x, ny = y + D4[d].y;
-    if (nx < cw && ny < ch && !ouvert(x, y, d) && Rg() < 0.13) g[id(x * 2 + 1 + D4[d].x, y * 2 + 1 + D4[d].y)] = 0;
+    if (dedans(x, y) && dedans(nx, ny) && !ouvert(x, y, d) && Rg() < 0.13) g[id(x * 2 + 1 + D4[d].x, y * 2 + 1 + D4[d].y)] = 0;
   }
+  // devant chaque porte, le couloir passe toujours
+  for (const b of blocs) g[id(b.px, b.py)] = 0;
   // la maison des méchants, au centre
-  const hc = cw >> 1, hr = ch >> 1, hx = hc * 2 + 1, hy = hr * 2 + 1;
+  const hx = hc * 2 + 1, hy = hr * 2 + 1;
   g[id(hx - 1, hy)] = 0; g[id(hx + 1, hy)] = 0;
-  return { W, H, g, cw, ch, seed, hx, hy, sx: (cw >> 1) * 2 + 1, sy: (ch - 1) * 2 + 1 };
+  return { W, H, g, cw, ch, seed, hx, hy, sx: hc * 2 + 1, sy: (ch - 1) * 2 + 1, blocs, cour };
 }
 const idx = (x, y) => y * L.W + x;
 const dans = (x, y) => x >= 0 && y >= 0 && x < L.W && y < L.H;
@@ -673,6 +753,17 @@ function faireSprites() {
     g.addColorStop(0, 'rgba(196,242,112,.9)'); g.addColorStop(0.55, 'rgba(140,205,70,.6)'); g.addColorStop(1, 'rgba(120,190,60,0)');
     k.fillStyle = g; k.fillRect(0, 0, n, n); sprites.nuage = t;
   }
+  { // le sac de la commande
+    const t = toile(rc * 2, rc * 2), k = t.getContext('2d'); k.translate(rc, rc); const u = rc * 0.7;
+    k.fillStyle = 'rgba(0,0,0,.22)'; ovale(k, 0, u * 0.98, u * 0.7, u * 0.16);
+    k.lineJoin = 'round'; k.lineCap = 'round'; k.lineWidth = Math.max(1, S * 0.04); k.strokeStyle = '#5a3a1a';
+    k.fillStyle = '#d9a066'; k.beginPath(); k.moveTo(-u * 0.6, -u * 0.45); k.lineTo(u * 0.6, -u * 0.45); k.lineTo(u * 0.7, u * 0.9); k.lineTo(-u * 0.7, u * 0.9); k.closePath(); k.fill(); k.stroke();
+    k.fillStyle = '#c4874a'; k.beginPath(); k.moveTo(-u * 0.6, -u * 0.45); k.lineTo(-u * 0.45, -u * 0.8); k.lineTo(-u * 0.2, -u * 0.52); k.lineTo(0, -u * 0.82); k.lineTo(u * 0.22, -u * 0.52); k.lineTo(u * 0.46, -u * 0.8); k.lineTo(u * 0.6, -u * 0.45); k.closePath(); k.fill(); k.stroke();
+    k.fillStyle = '#5a3a1a'; disque(k, -u * 0.22, u * 0.08, u * 0.075); disque(k, u * 0.22, u * 0.08, u * 0.075);
+    k.lineWidth = u * 0.09; k.beginPath(); k.arc(0, u * 0.22, u * 0.27, 0.15 * Math.PI, 0.85 * Math.PI); k.stroke();
+    sprites.sac = t;
+  }
+  if (J.meteo && (J.meteo.type === 'brouillard' || J.meteo.type === 'orage')) faireMasque(J.meteo.type);
   // les têtes : on rend les anciennes toiles avant d'en refaire (mémoire des tablettes)
   for (const id in sprites.tetes) { const tt = sprites.tetes[id]; for (const t of [tt.choix].concat(tt.m)) { t.width = t.height = 1; } }
   sprites.tetes = {};
@@ -796,11 +887,13 @@ function peindreLaby() {
   for (let i = 0; i <= 4; i++) { q.save(); q.translate(U * 0.012 * i, U * (HAUT + i * 0.035)); q.strokeStyle = melange('#000000', th.sol, 0.52 + i * 0.12); q.stroke(chemin); q.restore(); }
   // dallage : une case sur deux un peu plus foncée
   q.fillStyle = th.solB; q.globalAlpha = 0.4;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!L.g[y * W + x] && (x + y) % 2) { rr(q, x * U + U * 0.07, y * U + U * (HAUT + 0.2), U * 0.86, U * 0.74, U * 0.14); q.fill(); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (th.deco !== 'ville' && !L.g[y * W + x] && (x + y) % 2) { rr(q, x * U + U * 0.07, y * U + U * (HAUT + 0.2), U * 0.86, U * 0.74, U * 0.14); q.fill(); }
   q.globalAlpha = 1;
   n = Math.round(W * H * 1.6);
   for (let i = 0; i < n; i++) { q.globalAlpha = 0.14 + Rg() * 0.18; q.fillStyle = Rg() < 0.7 ? th.solB : '#ffffff'; disque(q, Rg() * FW, Rg() * FH, U * (0.015 + Rg() * 0.03)); }
   q.globalAlpha = 1;
+  // en ville, la chaussée porte sa ligne pointillée
+  if (th.deco === 'ville') { q.setLineDash([U * 0.26, U * 0.3]); q.lineCap = 'butt'; q.strokeStyle = 'rgba(255,255,255,.4)'; q.lineWidth = U * 0.05; q.save(); q.translate(0, U * 0.16); q.stroke(chemin); q.restore(); q.setLineDash([]); }
   k.drawImage(l, 0, 0);
   l.width = l.height = 1;
   // des objets du décor sur une partie des piliers
@@ -808,8 +901,11 @@ function peindreLaby() {
     if (Rg() > 0.2) continue;
     if (Math.abs(x - L.hx) <= 3 && Math.abs(y - L.hy) <= 1) continue;
     if (y === H - 1 && Math.abs(x - L.sx) <= 3) continue;
+    if (L.blocs.some(b => x >= b.x0 && x <= b.x0 + 4 && y >= b.y0 && y <= b.y0 + 2)) continue;
     accessoire(k, th.deco, x * U + m, y * U + m, U, Rg);
   }
+  // les lieux de la ville : restaurants, écoles, monuments, avec leur enseigne
+  for (const b of J.lieux) batiment(k, b, U, Rg);
   // le panneau d'entrée de la ville, sous la case de départ
   {
     const nom = J.ville.nom.toUpperCase(), cx = L.sx * U + m, cy = (H - 1) * U + m + U * 0.05, hg = U * 0.62;
@@ -829,6 +925,7 @@ function peindreLaby() {
   const b = mini.base.getContext('2d');
   b.fillStyle = 'rgba(255,255,255,.34)';
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!L.g[y * W + x]) b.fillRect(x * u, y * u, u, u);
+  b.fillStyle = 'rgba(255,200,61,.55)'; for (const l of J.lieux) b.fillRect((l.x0 + 0.5) * u, (l.y0 + 0.5) * u, 4 * u, 2 * u);
 }
 
 function dimensionner() {
@@ -853,12 +950,381 @@ function dimensionner() {
   cadrer(true);
 }
 
+// ---------- Lieux de la tournée ----------
+// [nom, sorte, 1 si c'est une adresse de la famille : celles-là sont toujours posées dans leur ville].
+const LIEUX = {
+  'Drancy': [['Mamagaya', 'resto', 1], ['Tasty Crousty', 'resto', 1], ['Iqra', 'savoir', 1], ['Château de Ladoucette', 'monument'], ['Gare de Drancy', 'gare'], ['Stade Charles Sage', 'sport'], ['Parc de Ladoucette', 'parc']],
+  'Bobigny': [['Le Mac Hallal', 'resto', 1], ['Le Mistral', 'resto', 1], ['Institut D\'CLIC', 'savoir', 1], ['MC93', 'culture'], ['Tour de l\'Illustration', 'monument'], ['Hôpital Avicenne', 'sante'], ['Bobigny Food', 'resto'], ['Parc de la Bergère', 'parc']],
+  'Le Bourget': [['Musée de l\'Air et de l\'Espace', 'musee'], ['Aéroport du Bourget', 'gare']],
+  'Pantin': [['Grands Moulins', 'monument'], ['Canal de l\'Ourcq', 'parc']],
+  'Bondy': [['Stade Léo-Lagrange', 'sport'], ['Hôpital Jean-Verdier', 'sante']],
+  'La Courneuve': [['Parc Georges-Valbon', 'parc'], ['Marché des Quatre-Routes', 'commerce']],
+  'Aubervilliers': [['Fort d\'Aubervilliers', 'monument'], ['Le Millénaire', 'commerce']],
+  'Saint-Denis': [['Stade de France', 'sport'], ['Basilique', 'monument']],
+  'Le Blanc-Mesnil': [['Parc Jacques-Duclos', 'parc']],
+  'Aulnay-sous-Bois': [['Parc du Sausset', 'parc'], ['O\'Parinor', 'commerce']],
+  'Noisy-le-Sec': [['Gare de Noisy-le-Sec', 'gare']],
+  'Montreuil': [['Parc des Beaumonts', 'parc'], ['Croix de Chavaux', 'commerce']],
+  'Romainville': [['La Corniche des Forts', 'parc']],
+  'Sevran': [['Parc de la Poudrerie', 'parc']],
+  'Villepinte': [['Parc des Expositions', 'commerce']],
+  'Livry-Gargan': [['Lac de Sévigné', 'parc']],
+  'Saint-Ouen': [['Marché aux Puces', 'commerce'], ['Stade Bauer', 'sport']],
+  'Paris': [['Tour Eiffel', 'monument'], ['Arc de Triomphe', 'monument']]
+};
+const RESTOS_PLUS = ['Le Roi du Kebab', 'Tacos Palace', 'Burger Maison', 'Chez Tonton', 'Pizza Nonna', 'La Friterie'];
+function melanger(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function choisirLieux(n) {
+  if (!n) return [];
+  const pool = (LIEUX[J.ville.nom] || []).map(l => ({ nom: l[0], type: l[1], fav: !!l[2] }));
+  let liste = melanger(pool.filter(l => l.fav)).concat(melanger(pool.filter(l => !l.fav)));
+  const plus = melanger(RESTOS_PLUS.slice());
+  while (liste.length < n) liste.push({ nom: plus[liste.length % plus.length], type: 'resto' });
+  liste = liste.slice(0, n);
+  // il faut au moins un restaurant (on y prend les commandes) et un autre lieu (on les y livre)
+  if (!liste.some(l => l.type === 'resto')) liste[n - 1] = { nom: plus[0], type: 'resto' };
+  if (n > 1 && liste.every(l => l.type === 'resto')) { const autre = pool.find(l => l.type !== 'resto'); if (autre) liste[n - 1] = autre; }
+  return melanger(liste);
+}
+// [toit, mur, enseigne] par sorte de lieu
+const STYLE_LIEU = {
+  resto: ['#c0392b', '#ffe9c4', '#d62828'], savoir: ['#1f7a6d', '#f6f1e1', '#146356'], monument: ['#6d6875', '#e7dcc6', '#5b4636'], gare: ['#34495e', '#dfe6ee', '#1d3557'],
+  sport: ['#2d6a4f', '#d8f3dc', '#1b7f3b'], sante: ['#cfd9e2', '#ffffff', '#2a6fdb'], culture: ['#7b2cbf', '#3a2a55', '#c9184a'], parc: ['#3a7d44', '#b7e4c7', '#2f6b3a'],
+  musee: ['#8d99ae', '#edf2f4', '#22577a'], commerce: ['#f4a261', '#dff6f8', '#e76f51']
+};
+// Une enseigne lisible, sur une ou deux lignes.
+function enseigne(k, txt, cx, cy, wMax, hg, fondCol) {
+  let lignes = [txt];
+  if (txt.length > 15 && txt.indexOf(' ') > 0) { let best = -1; const mid = txt.length / 2; for (let i = 0; i < txt.length; i++) if (txt[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; lignes = [txt.slice(0, best), txt.slice(best + 1)]; }
+  const f = hg * (lignes.length > 1 ? 0.4 : 0.6);
+  k.font = '700 ' + Math.round(f) + 'px ' + POLICE; k.textAlign = 'center'; k.textBaseline = 'middle';
+  let w = 0; for (const l of lignes) w = Math.max(w, k.measureText(l).width); w = Math.min(wMax, w + hg * 0.8);
+  k.fillStyle = 'rgba(0,0,0,.35)'; rr(k, cx - w / 2 + hg * 0.05, cy - hg / 2 + hg * 0.1, w, hg, hg * 0.24); k.fill();
+  k.fillStyle = fondCol; rr(k, cx - w / 2, cy - hg / 2, w, hg, hg * 0.24); k.fill();
+  k.strokeStyle = 'rgba(255,255,255,.9)'; k.lineWidth = hg * 0.06; rr(k, cx - w / 2 + hg * 0.08, cy - hg / 2 + hg * 0.08, w - hg * 0.16, hg * 0.84, hg * 0.18); k.stroke();
+  k.fillStyle = '#ffffff';
+  lignes.forEach((l, i) => k.fillText(l, cx, cy + (lignes.length > 1 ? (i - 0.5) * f * 1.08 : 0) + hg * 0.03, w - hg * 0.4));
+}
+function fenetre(k, x, y, w, h, col) {
+  k.fillStyle = col || '#8fd3f4'; k.strokeStyle = 'rgba(20,20,30,.65)'; rr(k, x, y, w, h, w * 0.12); k.fill(); k.stroke();
+  k.fillStyle = 'rgba(255,255,255,.5)'; k.beginPath(); k.moveTo(x + w * 0.12, y + h * 0.85); k.lineTo(x + w * 0.12, y + h * 0.3); k.lineTo(x + w * 0.5, y + h * 0.12); k.lineTo(x + w * 0.3, y + h * 0.12); k.closePath(); k.fill();
+}
+// Un bâtiment de la ville, peint dans le décor : façade, toit, porte au milieu en bas, enseigne sur le toit.
+function batiment(k, b, U, Rg) {
+  const st = STYLE_LIEU[b.type] || STYLE_LIEU.resto, X = (b.x0 + 0.14) * U, Y = (b.y0 + 0.12) * U, Wd = 4.72 * U, Ht = 2.72 * U, cx = X + Wd / 2;
+  k.save(); k.lineJoin = 'round'; k.lineCap = 'round';
+  k.fillStyle = 'rgba(0,0,0,.3)'; rr(k, X + U * 0.1, Y + U * 0.14, Wd, Ht, U * 0.18); k.fill();
+  k.lineWidth = U * 0.045; k.strokeStyle = 'rgba(20,20,30,.7)';
+  if (b.type === 'parc') {
+    // un jardin clos : pelouse, allée, bassin et arbres
+    k.fillStyle = '#6fcf73'; rr(k, X, Y, Wd, Ht, U * 0.3); k.fill(); k.stroke();
+    k.strokeStyle = '#f3e3b3'; k.lineWidth = U * 0.2; k.beginPath(); k.moveTo(cx, Y + Ht - U * 0.1); k.quadraticCurveTo(cx, Y + Ht * 0.6, X + Wd * 0.7, Y + Ht * 0.62); k.stroke();
+    k.fillStyle = '#4cc9f0'; k.strokeStyle = '#2a8fb5'; k.lineWidth = U * 0.04; k.beginPath(); k.ellipse(X + Wd * 0.78, Y + Ht * 0.66, Wd * 0.13, Ht * 0.15, 0, 0, TAU); k.fill(); k.stroke();
+    k.fillStyle = 'rgba(255,255,255,.6)'; ovale(k, X + Wd * 0.75, Y + Ht * 0.62, Wd * 0.04, Ht * 0.03);
+    for (const p of [[0.09, 0.6], [0.22, 0.82], [0.34, 0.62], [0.93, 0.86], [0.6, 0.88]]) accessoire(k, 'jardin', X + Wd * p[0], Y + Ht * p[1], U * 0.85, Rg);
+  } else if (b.type === 'sport') {
+    // un stade vu du ciel : tribunes et pelouse
+    k.fillStyle = '#c9ced6'; rr(k, X, Y, Wd, Ht, Ht * 0.42); k.fill(); k.stroke();
+    k.strokeStyle = 'rgba(90,100,120,.55)'; k.lineWidth = U * 0.03; rr(k, X + Wd * 0.05, Y + Ht * 0.34, Wd * 0.9, Ht * 0.6, Ht * 0.3); k.stroke();
+    k.fillStyle = '#3fae5a'; rr(k, X + Wd * 0.13, Y + Ht * 0.42, Wd * 0.74, Ht * 0.45, Ht * 0.1); k.fill();
+    k.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 4; i++) k.fillRect(X + Wd * (0.13 + i * 0.185), Y + Ht * 0.42, Wd * 0.0925, Ht * 0.45);
+    k.strokeStyle = 'rgba(255,255,255,.9)'; k.lineWidth = U * 0.03; k.strokeRect(X + Wd * 0.16, Y + Ht * 0.46, Wd * 0.68, Ht * 0.37);
+    k.beginPath(); k.moveTo(cx, Y + Ht * 0.46); k.lineTo(cx, Y + Ht * 0.83); k.stroke(); k.beginPath(); k.arc(cx, Y + Ht * 0.645, Ht * 0.08, 0, TAU); k.stroke();
+  } else {
+    const hT = Ht * 0.36, fy = Y + hT, fh = Ht - hT;
+    // le mur
+    k.fillStyle = st[1]; rr(k, X, Y + hT * 0.5, Wd, Ht - hT * 0.5, U * 0.1); k.fill(); k.stroke();
+    // le toit
+    const gt = k.createLinearGradient(0, Y, 0, Y + hT); gt.addColorStop(0, eclaircir(st[0], 0.28)); gt.addColorStop(1, assombrir(st[0], 0.72));
+    k.fillStyle = gt; k.beginPath();
+    if (b.type === 'monument') {
+      // créneaux et deux tours
+      const n = 9, w = Wd / n; k.moveTo(X, Y + hT);
+      for (let i = 0; i < n; i++) { const yy = i % 2 ? Y + hT * 0.45 : Y + hT * 0.15; k.lineTo(X + i * w, yy); k.lineTo(X + (i + 1) * w, yy); }
+      k.lineTo(X + Wd, Y + hT);
+    } else if (b.type === 'musee' || b.type === 'gare') { k.moveTo(X - U * 0.04, Y + hT); k.quadraticCurveTo(cx, Y - hT * 0.75, X + Wd + U * 0.04, Y + hT); }
+    else { k.moveTo(X - U * 0.06, Y + hT); k.lineTo(X + Wd * 0.08, Y + hT * 0.06); k.lineTo(X + Wd * 0.92, Y + hT * 0.06); k.lineTo(X + Wd + U * 0.06, Y + hT); }
+    k.closePath(); k.fill(); k.stroke();
+    // la porte, au milieu, juste au-dessus de la case où l'on prend et livre les commandes
+    const pw = U * 0.78, ph = fh * 0.62;
+    k.fillStyle = assombrir(st[2], 0.55); k.beginPath();
+    if (b.type === 'savoir' || b.type === 'monument') { k.moveTo(cx - pw / 2, Y + Ht); k.lineTo(cx - pw / 2, Y + Ht - ph * 0.6); k.arc(cx, Y + Ht - ph * 0.6, pw / 2, Math.PI, 0); k.lineTo(cx + pw / 2, Y + Ht); }
+    else rr(k, cx - pw / 2, Y + Ht - ph, pw, ph + U * 0.1, U * 0.08);
+    k.closePath(); k.fill(); k.stroke();
+    k.fillStyle = '#ffd23f'; disque(k, cx + pw * 0.28, Y + Ht - ph * 0.42, U * 0.04);
+    // les fenêtres et ce qui distingue le lieu
+    const ww = U * 0.72, wh = fh * 0.42, wy = fy + fh * 0.3, xs = [X + Wd * 0.07, X + Wd * 0.24, X + Wd * 0.76 - ww, X + Wd * 0.93 - ww];
+    if (b.type === 'resto') {
+      xs.forEach((x, i) => { fenetre(k, x, wy, ww, wh, '#fff6dd'); k.save(); k.translate(x + ww / 2, wy + wh * 0.52); dessinerMiam(k, [0, 2, 1, 3][(i + b.x0) % 4], wh * 0.36); k.restore(); });
+      // le store rayé
+      const sy = fy + fh * 0.04, sh = fh * 0.2, n = 12, w = Wd / n;
+      for (let i = 0; i < n; i++) { k.fillStyle = i % 2 ? '#ffffff' : st[2]; k.beginPath(); k.moveTo(X + i * w, sy); k.lineTo(X + (i + 1) * w, sy); k.lineTo(X + (i + 1) * w, sy + sh * 0.7); k.arc(X + (i + 0.5) * w, sy + sh * 0.7, w / 2, 0, Math.PI); k.closePath(); k.fill(); }
+      k.strokeStyle = 'rgba(20,20,30,.6)'; k.lineWidth = U * 0.03; k.strokeRect(X, sy, Wd, sh * 0.02);
+    } else if (b.type === 'savoir') {
+      fenetre(k, xs[0], wy, ww, wh); fenetre(k, xs[3], wy, ww, wh);
+      // un livre ouvert de chaque côté de la porte
+      for (const x of [xs[1] + ww / 2, xs[2] + ww / 2]) {
+        k.fillStyle = '#ffffff'; k.strokeStyle = st[2]; k.lineWidth = U * 0.04;
+        k.beginPath(); k.moveTo(x, wy + wh * 0.25); k.quadraticCurveTo(x - ww * 0.3, wy + wh * 0.05, x - ww * 0.52, wy + wh * 0.22); k.lineTo(x - ww * 0.52, wy + wh * 0.85); k.quadraticCurveTo(x - ww * 0.3, wy + wh * 0.68, x, wy + wh * 0.9);
+        k.quadraticCurveTo(x + ww * 0.3, wy + wh * 0.68, x + ww * 0.52, wy + wh * 0.85); k.lineTo(x + ww * 0.52, wy + wh * 0.22); k.quadraticCurveTo(x + ww * 0.3, wy + wh * 0.05, x, wy + wh * 0.25); k.closePath(); k.fill(); k.stroke();
+        k.beginPath(); k.moveTo(x, wy + wh * 0.25); k.lineTo(x, wy + wh * 0.9); k.stroke();
+      }
+    } else if (b.type === 'sante') {
+      xs.forEach(x => fenetre(k, x, wy, ww, wh));
+      k.fillStyle = st[2]; rr(k, cx - U * 0.3, fy + fh * 0.02, U * 0.6, U * 0.5, U * 0.08); k.fill();
+      k.fillStyle = '#ffffff'; k.font = '700 ' + Math.round(U * 0.42) + 'px ' + POLICE; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('H', cx, fy + fh * 0.02 + U * 0.27);
+    } else if (b.type === 'culture') {
+      xs.forEach(x => { fenetre(k, x, wy, ww, wh, '#2b1b3d'); k.fillStyle = '#c9184a'; k.beginPath(); k.moveTo(x, wy); k.quadraticCurveTo(x + ww * 0.45, wy + wh * 0.5, x, wy + wh); k.closePath(); k.fill(); k.beginPath(); k.moveTo(x + ww, wy); k.quadraticCurveTo(x + ww * 0.55, wy + wh * 0.5, x + ww, wy + wh); k.closePath(); k.fill(); });
+      k.fillStyle = '#ffe066'; for (let i = 0; i < 16; i++) disque(k, X + Wd * (0.05 + i * 0.06), fy + fh * 0.12, U * 0.04);
+    } else if (b.type === 'gare') {
+      xs.forEach(x => fenetre(k, x, wy, ww, wh));
+      k.fillStyle = '#ffffff'; k.strokeStyle = 'rgba(20,20,30,.8)'; k.lineWidth = U * 0.04; k.beginPath(); k.arc(cx, fy + fh * 0.14, U * 0.24, 0, TAU); k.fill(); k.stroke();
+      k.beginPath(); k.moveTo(cx, fy + fh * 0.14); k.lineTo(cx, fy + fh * 0.14 - U * 0.16); k.moveTo(cx, fy + fh * 0.14); k.lineTo(cx + U * 0.12, fy + fh * 0.14 + U * 0.05); k.stroke();
+    } else if (b.type === 'musee') {
+      fenetre(k, xs[0], wy, ww, wh); fenetre(k, xs[3], wy, ww, wh);
+      // un petit avion de chaque côté
+      for (const x of [xs[1] + ww / 2, xs[2] + ww / 2]) { k.save(); k.translate(x, wy + wh / 2); k.rotate(-0.5); k.fillStyle = '#e63946'; k.strokeStyle = 'rgba(20,20,30,.7)'; k.lineWidth = U * 0.03; k.beginPath(); k.ellipse(0, 0, ww * 0.5, wh * 0.14, 0, 0, TAU); k.fill(); k.stroke(); k.beginPath(); k.moveTo(-ww * 0.08, 0); k.lineTo(-ww * 0.2, -wh * 0.5); k.lineTo(ww * 0.12, 0); k.lineTo(-ww * 0.2, wh * 0.5); k.closePath(); k.fill(); k.stroke(); k.restore(); }
+    } else if (b.type === 'commerce') {
+      for (let i = 0; i < 6; i++) { if (i === 2 || i === 3) continue; fenetre(k, X + Wd * (0.04 + i * 0.158), wy - fh * 0.06, Wd * 0.13, wh * 1.25, '#7fd8ee'); }
+      k.fillStyle = st[2]; rr(k, X - U * 0.04, fy + fh * 0.02, Wd + U * 0.08, fh * 0.14, U * 0.06); k.fill(); k.stroke();
+    } else {
+      // monument : hautes fenêtres en ogive
+      for (const x of xs) { k.fillStyle = '#4a4e69'; k.beginPath(); k.moveTo(x + ww * 0.15, wy + wh * 1.1); k.lineTo(x + ww * 0.15, wy + wh * 0.3); k.arc(x + ww / 2, wy + wh * 0.3, ww * 0.35, Math.PI, 0); k.lineTo(x + ww * 0.85, wy + wh * 1.1); k.closePath(); k.fill(); k.stroke(); }
+    }
+  }
+  // l'enseigne
+  enseigne(k, b.nom, cx, Y + Ht * (b.type === 'parc' || b.type === 'sport' ? 0.2 : 0.17), Wd * 0.96, U * 0.66, st[2]);
+  // le paillasson devant la porte
+  k.fillStyle = st[2]; k.strokeStyle = 'rgba(20,20,30,.5)'; k.lineWidth = U * 0.03; rr(k, (b.px + 0.5) * U - U * 0.36, (b.py + 0.42) * U, U * 0.72, U * 0.24, U * 0.06); k.fill(); k.stroke();
+  k.restore();
+}
+
+// ---------- Appétit : le multiplicateur de points ----------
+function multi() { return Math.min(5, 1 + Math.floor(J.fievre / 20)); }
+function chauffer(v) {
+  const a = multi(); J.fievre = Math.min(100, J.fievre + v); const b = multi();
+  if (b > a && J.hero) { texte('×' + b + ' !', posX(J.hero), posY(J.hero) - 1.4, b >= 5 ? '#ff8fa3' : '#ffd23f'); son('serie'); if (b > J.stats.multiMax) J.stats.multiMax = b; }
+}
+
+// ---------- Commandes à livrer ----------
+// Un restaurant prépare une commande ; on la prend à sa porte, puis on la livre à un autre lieu avant qu'elle refroidisse.
+function majCommande(dt) {
+  const cm = J.cmd; if (!cm) return;
+  cm.t -= dt;
+  if (cm.etat === 'attente') {
+    if (cm.t <= 0) {
+      const restos = J.lieux.filter(l => l.type === 'resto'); if (!restos.length) { J.cmd = null; return; }
+      cm.de = au(restos); cm.etat = 'prete'; cm.t = 45;
+      alerte('Commande prête chez ' + cm.de.nom + ' !', 'cmd'); son('commande');
+    }
+  } else if (cm.etat === 'prete') { if (cm.t <= 0) { cm.etat = 'attente'; cm.t = 5; } }
+  else if (cm.t <= 0) { texte('Trop tard, c\'est froid !', posX(J.hero), posY(J.hero) - 0.6, '#9fd4ff'); son('rate'); J.livreur = 0; cm.etat = 'attente'; cm.t = 7; }
+  // la flèche vers la porte où aller
+  J.tGuideCmd = (J.tGuideCmd || 0) - dt;
+  if (cm.etat === 'attente') J.guideCmd = null;
+  else if (J.tGuideCmd <= 0) {
+    J.tGuideCmd = 0.25; const h = J.hero, but = cm.etat === 'prete' ? cm.de : cm.vers, carte = carteVers(but.i); let pd = null, pm = 1e9;
+    for (const d of D4) { if (!libre(h.tx + d.x, h.ty + d.y)) continue; const v = carte[idx(h.tx + d.x, h.ty + d.y)]; if (v >= 0 && v < pm) { pm = v; pd = d; } }
+    J.guideCmd = idx(h.tx, h.ty) === but.i ? null : pd;
+  }
+}
+function porteLieu(i) {
+  const cm = J.cmd, h = J.hero; if (!cm) return;
+  if (cm.etat === 'prete' && cm.de.i === i) {
+    // on livre de préférence ailleurs que dans un autre restaurant
+    const pas2 = J.lieux.filter(l => l !== cm.de && l.type !== 'resto'), autres = pas2.length ? pas2 : J.lieux.filter(l => l !== cm.de), carte = carteVers(i), loin = autres.filter(l => carte[l.i] >= 10);
+    cm.vers = au(loin.length ? loin : autres);
+    cm.max = cm.t = Math.max(8, carte[cm.vers.i] / J.vHero * J.cfg.delai + J.cfg.delaiPlus); cm.etat = 'portee'; J.tGuideCmd = 0;
+    texte('Commande en main !', h.tx, h.ty - 0.6, '#ffd23f'); alerte('Livre vite à : ' + cm.vers.nom, 'cmd'); son('couronne'); etincelles(h.tx, h.ty, '#ffb703', 12);
+  } else if (cm.etat === 'portee' && cm.vers.i === i) {
+    J.livreur++; J.stats.livraisons++;
+    gain(300 * Math.min(5, J.livreur), h.tx, h.ty, '#ffd23f'); texte(J.livreur > 1 ? 'Livré ! Série de ' + J.livreur : 'Livré !', h.tx, h.ty - 1.2, '#ffffff');
+    chauffer(30); if (J.jauge < 1) { J.jauge = Math.min(1, J.jauge + 0.34); if (J.jauge >= 1) son('rotPret'); }
+    son('cadeau'); etincelles(h.tx, h.ty, '#ffd23f', 24); J.secousse = Math.max(J.secousse, 0.3);
+    cm.etat = 'attente'; cm.t = 5 + Math.random() * 4; J.guideCmd = null;
+  }
+}
+
+// ---------- Météo ----------
+// Chaque alerte dure une dizaine de secondes. Le nom change avec le décor (blizzard sur la banquise, éruption au volcan…).
+const METEO = {
+  kebabs: { d: 12, nom: () => 'Pluie de kebabs' },
+  canicule: { d: 10, nom: th => th.deco === 'glace' ? 'Grand soleil' : 'Canicule' },
+  vent: { d: 12, nom: th => th.deco === 'plage' ? 'Tempête de sable' : 'Coup de vent' },
+  pluie: { d: 10, nom: th => th.deco === 'etoiles' ? 'Pluie d\'étoiles' : th.deco === 'glace' ? 'Giboulée' : 'Averse' },
+  arcenciel: { d: 8, nom: () => 'Arc-en-ciel' },
+  orage: { d: 12, nom: th => th.deco === 'lave' ? 'Éruption' : th.deco === 'etoiles' ? 'Pluie de météorites' : 'Orage' },
+  brouillard: { d: 11, nom: th => th.deco === 'glace' ? 'Blizzard' : th.deco === 'lave' ? 'Nuage de cendres' : th.deco === 'etoiles' ? 'Nébuleuse' : 'Brouillard' }
+};
+const EXPLIQUE = { kebabs: 'ramasse-les vite', canicule: 'les méchants ont chaud, les sodas valent 5 fois plus', vent: 'on file avec le vent, on rame contre lui', pluie: 'attention aux flaques', orage: 'ne reste pas sous les cercles', brouillard: 'on n\'y voit plus rien' };
+function casesPres(min, max) { const o = []; for (let i = 0; i < J.dJ.length; i++) { const v = J.dJ[i]; if (v >= min && v <= max) o.push(i); } return o; }
+function lancerMeteo(type) {
+  const def = METEO[type];
+  J.meteo = { type, t: def.d, max: def.d, nom: def.nom(J.theme), tic: 0.6, dir: au(D4) };
+  if (type === 'arcenciel') alerte('Arc-en-ciel : les plats comptent double !', 'meteo');
+  else alerte('Alerte météo sur ' + J.ville.nom + ' : ' + J.meteo.nom.toLowerCase() + ', ' + EXPLIQUE[type] + ' !', 'meteo');
+  son(type === 'orage' ? 'tonnerre' : 'meteo');
+  if (type === 'kebabs') { const c = melanger(casesPres(3, 16)).slice(0, 9); c.forEach((i, k) => J.cadeaux.push({ x: i % L.W, y: (i / L.W) | 0, t: 11, vol: 0.4 + k * 0.18 })); }
+  if (type === 'brouillard' || type === 'orage') faireMasque(type);
+}
+function vent(dx, dy) {
+  const m = J.meteo; if (!m || m.type !== 'vent' || (!dx && !dy)) return 1;
+  const s = dx * m.dir.x + dy * m.dir.y; return s > 0 ? 1.22 : s < 0 ? 0.82 : 1;
+}
+function majMeteo(dt) {
+  const h = J.hero, hx = posX(h), hy = posY(h);
+  for (let i = J.cadeaux.length - 1; i >= 0; i--) {
+    const k = J.cadeaux[i];
+    if (k.vol > 0) { k.vol -= dt; continue; }
+    k.t -= dt;
+    if (k.t <= 0) J.cadeaux.splice(i, 1);
+    else if (Math.hypot(hx - k.x, hy - k.y) < 0.62) { gain(100 * multi(), k.x, k.y, '#ffd23f'); chauffer(6); son('cadeau'); etincelles(k.x, k.y, '#ffd23f', 10); J.cadeaux.splice(i, 1); }
+  }
+  // la foudre tombe là où le cercle l'annonce : elle gèle le joueur une seconde, et assomme les méchants
+  for (let i = J.eclairs.length - 1; i >= 0; i--) {
+    const q = J.eclairs[i]; q.t -= dt; if (q.t > 0) continue;
+    J.eclairs.splice(i, 1); J.foudre = { x: q.x, y: q.y, t: 0.2 }; J.flash = 0.2; J.secousse = Math.max(J.secousse, 0.5); son('tonnerre');
+    etincelles(q.x, q.y, J.theme.deco === 'lave' ? '#ff7a1a' : '#fff3b0', 22); J.ondes.push({ x: q.x, y: q.y, t: 0.35, max: 0.35, r: 1.2, col: '#fff3b0' });
+    if (Math.hypot(hx - q.x, hy - q.y) < 0.8 && h.invul <= 0 && h.gele <= 0 && J.etat === 'jeu') { h.gele = 0.7; texte('Foudroyé !', hx, hy, '#fff3b0'); son('gel'); }
+    for (const e of J.ennemis) if ((e.etat === 'chasse' || e.etat === 'peur') && Math.hypot(posX(e) - q.x, posY(e) - q.y) < 1.0) { annulerPouvoir(e); e.sonne = 2.6; crier(e, 'Bzzzt !'); }
+  }
+  const m = J.meteo;
+  if (!m) { J.tMeteo -= dt; if (J.tMeteo <= 0 && J.cfg.meteo.length) lancerMeteo(au(J.cfg.meteo)); return; }
+  m.t -= dt; m.tic -= dt;
+  if (m.type === 'pluie' && m.tic <= 0) { m.tic = 0.75; const c = casesPres(2, 8); if (c.length) { const i = au(c); J.flaques.push({ x: i % L.W, y: (i / L.W) | 0, t: 5, max: 5 }); } }
+  if (m.type === 'orage' && m.tic <= 0 && m.t > 1.2) {
+    m.tic = 1.2; let i = -1;
+    if (Math.random() < 0.4) i = devant(h, 3);
+    if (i < 0 || i === idx(h.tx, h.ty)) { const c = casesPres(2, 7); if (c.length) i = au(c); }
+    if (i >= 0) J.eclairs.push({ x: i % L.W, y: (i / L.W) | 0, t: 1.0, max: 1.0 });
+  }
+  if (m.t <= 0) { J.meteo = null; J.tMeteo = J.cfg.gapMeteo * (0.8 + Math.random() * 0.5); if (m.type === 'pluie') lancerMeteo('arcenciel'); }
+}
+// Le voile du brouillard ou de la nuit d'orage : un grand disque troué autour du joueur, peint une fois.
+function faireMasque(type) {
+  const n = 320, t = toile(n, n), k = t.getContext('2d'), R = Math.hypot(cv.width, cv.height), orage = type === 'orage';
+  const r0 = Math.min(0.9, (orage ? 2.6 : 2.4) * S / R), r1 = Math.min(0.98, (orage ? 5.2 : 4.2) * S / R), deco = J.theme.deco;
+  const col = orage ? '8,6,24' : deco === 'glace' ? '240,248,255' : deco === 'lave' ? '70,60,58' : deco === 'etoiles' ? '120,70,170' : deco === 'ville' ? '70,74,96' : '225,232,236';
+  const g = k.createRadialGradient(n / 2, n / 2, r0 * n / 2, n / 2, n / 2, r1 * n / 2);
+  g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(1, 'rgba(' + col + ',' + (orage ? 0.8 : 0.95) + ')');
+  k.fillStyle = g; k.fillRect(0, 0, n, n); sprites.masque = t;
+}
+// Ce que la météo dessine par-dessus le jeu (coordonnées de l'écran). hsx, hsy : le joueur à l'écran.
+function dessinerMeteo(cw, chh, t, hsx, hsy) {
+  const m = J.meteo;
+  if (m) {
+    const a = clamp(Math.min((m.max - m.t) / 0.7, m.t / 0.7), 0, 1);
+    if (m.type === 'pluie' || m.type === 'kebabs') {
+      c.strokeStyle = J.theme.deco === 'etoiles' ? 'rgba(255,240,170,.6)' : 'rgba(200,225,255,.55)'; c.lineWidth = Math.max(1, S * 0.03); c.lineCap = 'round'; c.globalAlpha = a * (m.type === 'pluie' ? 1 : 0.35);
+      c.beginPath();
+      for (const p of J.amb) for (let j = 0; j < 3; j++) { const x = (((p.x + j * 0.37 + t * 0.18 * p.k) % 1) + 1) % 1 * cw, y = (((p.y + j * 0.31 + t * 1.5 * p.k) % 1) + 1) % 1 * chh; c.moveTo(x, y); c.lineTo(x + S * 0.12, y + S * 0.5); }
+      c.stroke(); c.globalAlpha = 1;
+    } else if (m.type === 'vent') {
+      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1, S * 0.035); c.lineCap = 'round'; c.globalAlpha = a; c.beginPath();
+      for (const p of J.amb) { const u = (((p.x + t * 0.9 * p.k) % 1) + 1) % 1, v = (((p.y + Math.sin(t + p.ph) * 0.02) % 1) + 1) % 1; let x, y; if (m.dir.x) { x = (m.dir.x > 0 ? u : 1 - u) * cw; y = v * chh; } else { x = v * cw; y = (m.dir.y > 0 ? u : 1 - u) * chh; } c.moveTo(x, y); c.lineTo(x - m.dir.x * S * 0.9 * p.k, y - m.dir.y * S * 0.9 * p.k); }
+      c.stroke(); c.globalAlpha = 1;
+    } else if (m.type === 'canicule') {
+      c.fillStyle = 'rgba(255,150,40,' + (0.13 * a).toFixed(3) + ')'; c.fillRect(0, 0, cw, chh);
+      c.fillStyle = 'rgba(255,230,120,' + (0.1 * a).toFixed(3) + ')';
+      for (let j = 0; j < 7; j++) { const an = 0.15 + j * 0.2 + Math.sin(t * 0.5) * 0.05; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(an) * cw * 1.6, Math.sin(an) * cw * 1.6); c.lineTo(Math.cos(an + 0.07) * cw * 1.6, Math.sin(an + 0.07) * cw * 1.6); c.closePath(); c.fill(); }
+    } else if (m.type === 'arcenciel') {
+      const cols = ['#ff4d6d', '#ff9f1c', '#ffd23f', '#7bd65a', '#3ec1ff', '#9b5cf0']; c.lineWidth = S * 0.22; c.globalAlpha = 0.4 * a;
+      cols.forEach((col, j) => { c.strokeStyle = col; c.beginPath(); c.arc(cw / 2, chh * 1.25, chh * 1.05 - j * S * 0.22, Math.PI, TAU); c.stroke(); });
+      c.globalAlpha = 1;
+    } else if ((m.type === 'brouillard' || m.type === 'orage') && sprites.masque) {
+      const R = Math.hypot(cw, chh); c.globalAlpha = a; c.drawImage(sprites.masque, hsx - R, hsy - R, R * 2, R * 2); c.globalAlpha = 1;
+    }
+  }
+  if (J.flash > 0) { c.fillStyle = 'rgba(255,255,240,' + clamp(J.flash * 3, 0, 0.7).toFixed(2) + ')'; c.fillRect(0, 0, cw, chh); }
+}
+
+// ---------- Musique ----------
+// Une boucle fabriquée note à note : elle accélère et se charge quand le danger approche (J.stress), et passe en majeur sous la couronne.
+let musOn = memo.musique !== false;
+const MUS = { g: null, t: 0, pas: 0 };
+function noteM(f, t, d, type, vol, f2) {
+  try {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(MUS.g); o.start(t); o.stop(t + d + 0.03);
+  } catch (e) { }
+}
+function bruitM(t, d, vol, freq) {
+  try {
+    if (!tamponBruit) { tamponBruit = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = tamponBruit.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter();
+    s.buffer = tamponBruit; f.type = 'highpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f); f.connect(g); g.connect(MUS.g); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
+  } catch (e) { }
+}
+// [fondamentale, 1 si l'accord est majeur] : la mineur, la mineur, fa, mi (qui ramène au début) ; sous la couronne : do, do, fa, sol.
+const ACCORDS = [[110, 0], [110, 0], [87.31, 1], [82.41, 1]], JOIE = [[130.81, 1], [130.81, 1], [174.61, 1], [196, 1]];
+function jouerPas(p, t) {
+  const st = J.stress, peur = J.peur > 0, mes = (p >> 4) & 3, s = p & 15, acc = (peur ? JOIE : ACCORDS)[mes], r = acc[0], tierce = acc[1] ? 1.26 : 1.189;
+  if (s % 4 === 0) noteM(150, t, 0.13, 'sine', 0.55, 42);                                   // grosse caisse
+  if (s % 4 === 2 || (st > 0.5 && s % 2 === 1)) bruitM(t, 0.03, 0.1, 7000);                  // charleston
+  if (s % 8 === 4 && (st > 0.25 || peur)) bruitM(t, 0.1, 0.16, 1500);                        // caisse claire
+  if (s % 2 === 0) noteM(r * (s % 4 === 2 ? 2 : 1), t, 0.12, 'sawtooth', 0.16);              // basse
+  const arp = [1, tierce, 1.498, 2, 1.498, tierce][(s + mes) % 6];
+  if (peur || st > 0.2 || s % 4 === 0) noteM(r * 4 * arp, t, 0.08, 'square', peur ? 0.09 : 0.04 + st * 0.06);
+  if (!peur && st > 0.7 && s % 8 === 0) { noteM(880, t, 0.09, 'square', 0.08); noteM(932.3, t + 0.1, 0.09, 'square', 0.08); }   // alarme : le danger est tout près
+}
+function musTick() {
+  if (!AC || !sonOn || !musOn || AC.state !== 'running' || zone.hidden) return;
+  if (J.etat !== 'jeu' && J.etat !== 'decompte') { MUS.t = 0; return; }
+  if (!MUS.g) { MUS.g = AC.createGain(); MUS.g.gain.value = 0.4; MUS.g.connect(AC.destination); }
+  const now = AC.currentTime; if (MUS.t < now) MUS.t = now + 0.06;
+  const bpm = J.peur > 0 ? 172 : 118 + 58 * J.stress, pasT = 60 / bpm / 4;
+  let n = 0;
+  while (MUS.t < now + 0.18 && n++ < 8) { jouerPas(MUS.pas, MUS.t); MUS.t += pasT; MUS.pas = (MUS.pas + 1) & 63; }
+}
+setInterval(musTick, 40);
+
+// ---------- Défis et étoiles ----------
+// Chaque ville vaut trois étoiles : la finir, et réussir ses deux défis.
+function defisDuNiveau() {
+  const t2 = Math.ceil(J.total * 0.42 / 5) * 5 + 15;
+  const pool = [
+    { txt: 'Livre 2 commandes', ok: s => s.livraisons >= 2, livr: true },
+    { txt: 'Croque 3 méchants', ok: s => s.croques >= 3 },
+    { txt: 'Ne perds aucune vie', ok: s => !s.pertes },
+    { txt: 'Finis en moins de ' + t2 + ' secondes', ok: s => s.duree <= t2 },
+    { txt: 'Monte ton appétit à ×5', ok: s => s.multiMax >= 5 },
+    { txt: 'Assomme 3 méchants avec ton rot', ok: s => s.assommes >= 3 },
+    { txt: 'Frôle 3 méchants sans te faire prendre', ok: s => s.oufs >= 3 }
+  ];
+  const n = J.niveau - 1; let a = pool[n % 7], b = pool[(n + 3) % 7];
+  if (J.lieux.length < 2) { if (a.livr) a = pool[2]; if (b.livr) b = pool[1]; }
+  return [a, b];
+}
+function noterEtoiles() {
+  const ok = J.defis.map(d => !!d.ok(J.stats)); J.defisOk = ok; J.etoiles = 1 + (ok[0] ? 1 : 0) + (ok[1] ? 1 : 0);
+  const m = lire(CLE, {}) || {}; m.etoiles = m.etoiles || {}; m.atteint = m.atteint || {};
+  const e = m.etoiles[J.diff] = m.etoiles[J.diff] || {};
+  J.etoilesAvant = e[J.niveau] || 0;
+  if (J.etoiles > J.etoilesAvant) e[J.niveau] = J.etoiles;
+  m.atteint[J.diff] = Math.max(m.atteint[J.diff] || 1, J.niveau + 1);
+  ecrire(CLE, m);
+}
+const ETOILE = pleine => '<svg class="etoile" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.9 6.2 6.7.8-5 4.6 1.4 6.7L12 17.3l-6 3.4 1.4-6.7-5-4.6 6.7-.8z" fill="' + (pleine ? '#ffc83d' : '#d9cfb0') + '" stroke="' + (pleine ? '#b98a12' : '#b7a981') + '" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const etoiles3 = n => ETOILE(n >= 1) + ETOILE(n >= 2) + ETOILE(n >= 3);
+
+// ---------- Bandeau d'alerte ----------
+let tAlerte = 0;
+function alerte(txt, cls) {
+  const a = $('#alerte'); a.textContent = txt; a.className = cls || ''; a.hidden = false;
+  a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';
+  clearTimeout(tAlerte); tAlerte = setTimeout(() => { a.hidden = true; }, 3400);
+}
+
 // ---------- Partie ----------
 const posX = e => e.tx + e.dx * e.p + (e.offx || 0);
 const posY = e => e.ty + e.dy * e.p + (e.offy || 0);
 
-function nouvellePartie() {
-  J.niveau = 1; J.score = 0; J.vies = DIFFS[J.diff].vies; J.ordre = null; J.jauge = 0;
+function nouvellePartie(depuis) {
+  J.niveau = depuis || J.depart || 1; J.score = 0; J.vies = DIFFS[J.diff].vies; J.ordre = null; J.jauge = 0; J.livreur = 0; J.partieId = Date.now();
   preparerNiveau();
 }
 function preparerNiveau() {
@@ -866,7 +1332,8 @@ function preparerNiveau() {
   J.cfg = {
     vEnn: Math.min(d.vEnn + 0.14, d.vEnn + 0.02 * (n - 1)), couronne: Math.max(d.couronne * 0.6, d.couronne - 0.35 * (n - 1)),
     cdMul: d.cdMul * Math.max(0.65, 1 - 0.04 * (n - 1)), hasard: d.hasard, chasse: d.chasse, balade: d.balade, vies: d.vies, vTir: d.vTir, gel: d.gel, meche: d.meche,
-    maxPouv: d.maxPouv, ecart: d.ecart, sortie: d.sortie, rot: d.rot, nuage: d.nuage, aide: d.aide
+    maxPouv: d.maxPouv, ecart: d.ecart, sortie: d.sortie, rot: d.rot, nuage: d.nuage, aide: d.aide,
+    pointe: d.pointe, meteo: d.meteo, gapMeteo: d.gapMeteo, delai: d.delai, delaiPlus: d.delaiPlus
   };
   J.vHero = d.vHero;
   const et = etape(n);
@@ -874,7 +1341,7 @@ function preparerNiveau() {
   // écran tenu en hauteur (téléphone) : le labyrinthe est plus haut que large
   const rz = zone.getBoundingClientRect(), debout = rz.height > rz.width * 1.15;
   const grand = d.cw + Math.min(4, Math.floor((n - 1) / 2)), petit = d.ch + Math.min(3, Math.floor((n - 1) / 3));
-  L = creerLaby(debout ? petit : grand, debout ? grand : petit, (Math.random() * 1e9) | 0);
+  L = creerLaby(debout ? petit : grand, debout ? grand : petit, (Math.random() * 1e9) | 0, d.bat, d.nbCour);
   const W = L.W, H = L.H, cw = L.cw, ch = L.ch;
   // portails (pour le joueur seulement)
   const cA = [[0, ch >> 1], [cw - 1, ch >> 1]], cB = [[cw >> 2, 0], [cw - 1 - (cw >> 2), ch - 1]];
@@ -883,7 +1350,10 @@ function preparerNiveau() {
     { x: cB[0][0] * 2 + 1, y: cB[0][1] * 2 + 1, vers: 3, col: '#ff9f43' }, { x: cB[1][0] * 2 + 1, y: cB[1][1] * 2 + 1, vers: 2, col: '#ff9f43' }
   ];
   // les couronnes : les quatre coins, puis le milieu des côtés quand il y a plus de méchants
-  const cour = [[1, 1], [cw - 2, 1], [1, ch - 2], [cw - 2, ch - 2], [cw >> 2, ch >> 1], [cw - 1 - (cw >> 2), ch >> 1], [cw >> 1, 1]].slice(0, d.nbCour);
+  const cour = L.cour;
+  // les lieux de la ville, un par bâtiment
+  const noms = choisirLieux(L.blocs.length);
+  J.lieux = L.blocs.map((b, k) => Object.assign({ i: b.py * W + b.px }, b, noms[k]));
   J.items = new Uint8Array(W * H); J.teinte = new Uint8Array(W * H);
   J.total = 0;
   // la nourriture va par petites séries de la même sorte
@@ -893,6 +1363,7 @@ function preparerNiveau() {
     if (y === L.hy && Math.abs(x - L.hx) <= 2) continue;
     if (x === L.sx && y === L.sy) continue;
     if (J.portails.some(p => p.x === x && p.y === y)) continue;
+    if (J.lieux.some(l => l.px === x && l.py === y)) continue;
     if (serie <= 0) { sorte = (Math.random() * NB_MIAM) | 0; serie = 2 + ((Math.random() * 5) | 0); }
     serie--;
     J.items[y * W + x] = 1; J.teinte[y * W + x] = sorte; J.total++;
@@ -917,7 +1388,10 @@ function preparerNiveau() {
   J.ennemis.forEach((e, i) => { e.coin = coins[i % 4]; });
   J.peur = 0; J.combo = 0; J.cycle = J.cfg.chasse; J.balade = 0; J.bonus = null; J.tBonus = 12; J.coeurDonne = false; J.tPortail = 0; J.cleJ = -1;
   J.fixes = {}; J.pertes = 0; J.aideDonnee = false; J.serie = 0; J.tSerie = 0; J.guide = null; J.coupable = '';
-  J.stats = { croques: 0, pets: 0, rots: 0, pertes: 0, t0: J.temps };
+  J.stats = { croques: 0, pets: 0, rots: 0, pertes: 0, t0: J.temps, livraisons: 0, oufs: 0, assommes: 0, multiMax: 1, duree: 0 };
+  J.cmd = J.lieux.length > 1 ? { etat: 'attente', t: 7, de: null, vers: null, max: 1 } : null; J.guideCmd = null;
+  J.fievre = 0; J.stress = 0; J.tVille = 0; J.pointe = false; J.meteo = null; J.tMeteo = d.gapMeteo * (0.7 + Math.random() * 0.4); J.cadeaux = []; J.eclairs = []; J.foudre = null; J.flash = 0;
+  J.defis = defisDuNiveau(); J.etoiles = 0;
   J.amb = []; for (let i = 0; i < 26; i++) J.amb.push({ x: Math.random(), y: Math.random(), k: 0.6 + Math.random() * 0.8, ph: Math.random() * 6 });
   particules = [];
   placer();
@@ -932,10 +1406,10 @@ function placer() {
   const n = J.ennemis.length, ecart = Math.min(1, 4.2 / Math.max(1, n - 1));
   J.ennemis.forEach((e, i) => {
     e.tx = L.hx; e.ty = L.hy; e.dx = e.dy = 0; e.p = 0; e.etat = 'maison'; e.attente = 1.2 + i * J.cfg.sortie;
-    e.pv.phase = null; e.pv.cd = (4 + Math.random() * 4) * J.cfg.cdMul; e.fige = false; e.offx = (i - (n - 1) / 2) * ecart; e.offy = e.haut = 0; e.bulle = null; e.traine = []; e.sonne = 0; e.pue = 0;
+    e.pv.phase = null; e.pv.cd = (4 + Math.random() * 4) * J.cfg.cdMul; e.fige = false; e.offx = (i - (n - 1) / 2) * ecart; e.offy = e.haut = 0; e.bulle = null; e.traine = []; e.sonne = 0; e.pue = 0; e.proche = false; e.tOuf = 0;
   });
   J.tirs = []; J.leurres = []; J.flaques = []; J.ondes = []; J.bombes = []; J.nuages = []; J.secousse = 0;
-  J.peur = 0; J.combo = 0; J.cleJ = -1; J.verrou = -1; J.piste = []; J.tAnnonce = 3; J.tGag = 4; J.gelImpact = 0; majDistances();
+  J.peur = 0; J.combo = 0; J.cleJ = -1; J.verrou = -1; J.piste = []; J.tAnnonce = 3; J.tGag = 4; J.gelImpact = 0; J.eclairs = []; J.foudre = null; majDistances();
 }
 // Distances au joueur, recalculées quand il change de case ; les autres cartes de distances sont gardées jusque-là.
 function majDistances() { const h = J.hero, k = idx(h.tx, h.ty); if (k !== J.cleJ) { J.cleJ = k; J.dJ = bfs(k); J.cartes = {}; } }
@@ -945,6 +1419,9 @@ function vitesse(e) {
   if (e.etat === 'retour') return J.vHero * 2.3;
   let v = J.vHero * J.cfg.vEnn * (e.pv.id === 'pleurs' ? 0.88 : 1);
   if (e.pue > 0 && e.pv.id !== 'pet') v *= 0.6;          // dans le nuage d'un prout, tout le monde ralentit
+  if (J.pointe) v *= 1.08;
+  if (J.meteo && J.meteo.type === 'canicule') v *= 0.8;
+  v *= vent(e.dx, e.dy);
   if (e.etat === 'peur') return v * 0.62;
   const pv = e.pv;
   if (pv.phase === 'actif') {
@@ -972,12 +1449,11 @@ function arriveeHero(h) {
   const i = idx(h.tx, h.ty), it = J.items[i];
   if (it === 1) {
     J.items[i] = 0; J.restants--; son('miam'); if (!CALME) miettes(h.tx, h.ty);
-    // manger sans s'arrêter : les points doublent, puis triplent
-    J.serie = J.tSerie > 0 ? J.serie + 1 : 1; J.tSerie = 0.85;
-    J.score += 10 * (J.serie >= 30 ? 3 : J.serie >= 12 ? 2 : 1);
-    if (J.serie === 12) { texte('Glouton ! ×2', h.tx, h.ty, '#ffd23f'); son('serie'); }
-    else if (J.serie === 30) { texte('Trop bon ! ×3', h.tx, h.ty, '#ff8fa3'); son('serie'); }
-    else if (J.serie === 60) { gain(300, h.tx, h.ty, '#ff8fa3'); texte('Ventre sur pattes !', h.tx, h.ty - 0.6, '#ffffff'); son('cadeau'); }
+    // l'appétit : manger sans s'arrêter fait monter le multiplicateur, de ×1 à ×5
+    J.tSerie = 1.0; chauffer(2.3);
+    const mt = J.meteo && J.meteo.type, soda = J.teinte[i] === 7 && mt === 'canicule';
+    J.score += 10 * multi() * (mt === 'arcenciel' ? 2 : 1) * (soda ? 5 : 1);
+    if (soda) texte('Glou glou !', h.tx, h.ty - 0.4, '#7df9ff');
     if (J.restants === 6) texte('Plus que 6 !', h.tx, h.ty - 0.5, '#ffffff'); else if (J.restants === 1) texte('Le dernier !', h.tx, h.ty - 0.5, '#ffd23f');
     // chaque plat remplit la jauge du gros rot
     if (J.jauge < 1) { J.jauge = Math.min(1, J.jauge + 1 / J.cfg.rot); if (J.jauge >= 1) { texte('Rot prêt !', h.tx, h.ty - 1.1, '#c8f56a'); son('rotPret'); } }
@@ -989,6 +1465,7 @@ function arriveeHero(h) {
     else { gain(300, h.tx, h.ty, '#ff8fa3'); son('cadeau'); }
     etincelles(h.tx, h.ty, '#ff8fa3', 14); J.bonus = null; J.tBonus = 13 + Math.random() * 7;
   }
+  porteLieu(i);
   // porte magique : celle d'arrivée reste fermée tant qu'on n'en est pas sorti
   if (J.verrou >= 0 && J.verrou !== i) J.verrou = -1;
   if (J.verrou < 0) {
@@ -1052,7 +1529,8 @@ function roter() {
     if (Math.hypot(posX(e) - hx, posY(e) - hy) > PORTEE_ROT) continue;
     annulerPouvoir(e); e.sonne = J.cfg.aide ? 3.4 : 2.6; crier(e, au(POUAH)); n++;
   }
-  if (n) gain(50 * n, hx, hy, '#c8f56a');
+  J.stats.assommes += n;
+  if (n) { gain(50 * n * multi(), hx, hy, '#c8f56a'); chauffer(6 * n); }
   const loin = o => Math.hypot(o.x - hx, o.y - hy) > PORTEE_ROT;
   J.tirs = J.tirs.filter(loin); J.bombes = J.bombes.filter(loin);
   for (let i = J.leurres.length - 1; i >= 0; i--) { const l = J.leurres[i]; if (Math.hypot(posX(l) - hx, posY(l) - hy) <= PORTEE_ROT) { fumee(posX(l), posY(l), '#8fe3f2'); J.leurres.splice(i, 1); } }
@@ -1288,6 +1766,7 @@ function majPouvoir(e, dt) {
 function majEnnemi(e, dt) {
   if (e.bulle) { e.bulle.t -= dt; if (e.bulle.t <= 0) e.bulle = null; }
   if (e.pue > 0) e.pue -= dt;
+  if (e.tOuf > 0) e.tOuf -= dt;
   // sortie de la maison : peureux si une couronne est en cours
   if (e.etat === 'maison') { e.attente -= dt; if (e.attente <= 0) { e.etat = J.peur > 0 ? 'peur' : 'chasse'; e.dx = e.dy = 0; e.offx = 0; e.visage++; fumee(e.tx, e.ty, e.perso.couleur); } return; }
   if (e.sonne > 0) { e.sonne -= dt; return; }          // assommé : il ne bouge plus et ne fait pas de mal
@@ -1350,7 +1829,8 @@ function toucher(qui) {
   const h = J.hero; etincelles(posX(h), posY(h), '#ff6b5e', 26);
 }
 function apresTouche() {
-  J.vies--; J.pertes++; J.stats.pertes++;
+  J.vies--; J.pertes++; J.stats.pertes++; J.fievre = 0; J.livreur = 0;
+  if (J.cmd && J.cmd.etat === 'portee') { J.cmd.etat = 'attente'; J.cmd.t = 6; }
   majHud();
   if (J.vies <= 0) { J.etat = 'perdu'; son('perdu'); afficherFin(); return; }
   for (const e of J.ennemis) annulerPouvoir(e);
@@ -1375,10 +1855,15 @@ function pas(dt) {
   if (J.gelImpact > 0) { J.gelImpact -= dt; return; }      // un tout petit arrêt sur image quand on croque un méchant
   const h = J.hero;
   if (J.tAnnonce > 0) J.tAnnonce -= dt;
-  if (J.tSerie > 0) { J.tSerie -= dt; if (J.tSerie <= 0) J.serie = 0; }
+  if (J.tSerie > 0) J.tSerie -= dt; else if (J.fievre > 0) J.fievre = Math.max(0, J.fievre - 14 * dt);
+  J.tVille += dt;
+  if (!J.pointe && J.cfg.pointe && J.tVille > J.cfg.pointe) { J.pointe = true; alerte('Heure de pointe ! Les méchants accélèrent', 'pointe'); son('sirene'); }
+  if (J.flash > 0) J.flash -= dt;
+  if (J.foudre) { J.foudre.t -= dt; if (J.foudre.t <= 0) J.foudre = null; }
   if (h.invul > 0) h.invul -= dt;
   if (h.envers > 0) { h.envers -= dt; if (h.envers <= 0) { h.wx = h.bx; h.wy = h.by; } }
   if (h.pue > 0) h.pue -= dt;
+  if (J.fievre >= 80 && !CALME && Math.random() < dt * 22) particules.push({ type: 'feu', x: posX(h) + (Math.random() - 0.5) * 0.9, y: posY(h) + 0.3, vx: 0, vy: -1.6, vie: 0.4, max: 0.4, col: '#ffb703', taille: 0.2 });
   if (h.piment > 0) { h.piment -= dt; if (Math.random() < dt * 30) particules.push({ type: 'feu', x: posX(h) - h.dx * 0.5 + (Math.random() - 0.5) * 0.4, y: posY(h) + 0.5, vx: -h.dx * 1.5, vy: -h.dy * 1.5 - 0.4, vie: 0.45, max: 0.45, col: '#ffb703', taille: 0.28 }); }
   if (h.ralenti > 0) { h.ralenti -= dt; if (Math.random() < dt * 8) particules.push({ type: 'larme', x: posX(h) + (Math.random() - 0.5) * 0.6, y: posY(h) - 0.5, vx: 0, vy: 1.5, vie: 0.5, max: 0.5, col: '#6cc4ff', taille: 0.11 }); }
   if (J.tPortail > 0) J.tPortail -= dt;
@@ -1386,7 +1871,7 @@ function pas(dt) {
   else {
     // demi-tour immédiat en plein couloir
     if ((h.dx || h.dy) && h.wx === -h.dx && h.wy === -h.dy) { demiTour(h); h.regard = { x: h.dx, y: h.dy }; }
-    const vh2 = J.vHero * (h.ralenti > 0 ? 0.55 : 1) * (h.pue > 0 ? 0.72 : 1) * (h.piment > 0 ? 1.35 : 1) * (J.peur > 0 ? 1.08 : 1);
+    const vh2 = J.vHero * (h.ralenti > 0 ? 0.55 : 1) * (h.pue > 0 ? 0.72 : 1) * (h.piment > 0 ? 1.35 : 1) * (J.peur > 0 ? 1.08 : 1) * (J.fievre >= 80 ? 1.05 : 1) * vent(h.dx, h.dy);
     const avant = h.dx || h.dy;
     avancer(h, vh2, dt, arriveeHero);
     // le dernier plat est mangé : la victoire passe avant tout le reste
@@ -1401,6 +1886,8 @@ function pas(dt) {
     const f = J.flaques[i]; f.t -= dt; if (f.t <= 0) { J.flaques.splice(i, 1); continue; }
     if (Math.abs(posX(h) - f.x) < 0.5 && Math.abs(posY(h) - f.y) < 0.5) ralentir(1.2, 'Ça glisse !');
   }
+  majCommande(dt); majMeteo(dt);
+  if (J.etat !== 'jeu') return;
   // nuages de prout : le joueur y avance au ralenti, les autres méchants aussi
   for (let i = J.nuages.length - 1; i >= 0; i--) {
     const n = J.nuages[i]; n.t -= dt; if (n.t <= 0) { J.nuages.splice(i, 1); continue; }
@@ -1453,7 +1940,7 @@ function pas(dt) {
     if (e.etat === 'peur') {
       // on croque large : c'est plus facile pour les petits, et chaque méchant croqué prolonge un peu la couronne
       if (d > 0.85) continue;
-      const pts = 200 * Math.pow(2, Math.min(J.combo, 4)); J.combo++; J.stats.croques++;
+      const pts = 200 * Math.pow(2, Math.min(J.combo, 4)); J.combo++; J.stats.croques++; chauffer(15);
       gain(pts, posX(e), posY(e), '#ffd23f'); son('attrape'); etincelles(posX(e), posY(e), e.perso.couleur, 20); J.secousse = Math.max(J.secousse, 0.3);
       if (J.bonusPeur < 2.4) { J.bonusPeur += 0.8; J.peur += 0.8; }
       if (!CALME) J.gelImpact = 0.07;
@@ -1462,6 +1949,9 @@ function pas(dt) {
     }
     if (e.sonne > 0) continue;
     if (pv.phase && (pv.id === 'teleport' || (pv.id === 'ombre' && (pv.phase === 'annonce' || pv.t > 1.8)))) continue;
+    // frôler un méchant sans se faire prendre, ça paie
+    if (d < 1.6) e.proche = true;
+    else if (e.proche && d > 2.2) { e.proche = false; if (!(e.tOuf > 0) && h.invul <= 0) { e.tOuf = 4; J.stats.oufs++; chauffer(8); gain(50 * multi(), hx, hy - 0.3, '#7df9ff'); texte('Ouf !', hx, hy - 1.0, '#ffffff'); son('ouf'); } }
     if (d > 0.66) continue;
     if (h.invul <= 0) { crier(e, 'Je t\'ai eu !'); toucher(e.perso.nom); return; }
   }
@@ -1480,11 +1970,19 @@ function pas(dt) {
     }
   }
   cadrer(false, dt);
+  // la tension de la musique : un méchant tout près, la fin de la ville, l'heure de pointe, une commande qui refroidit
+  {
+    let pr = 99; for (const e of J.ennemis) if (e.etat === 'chasse' && !(e.sonne > 0)) { const v = J.dJ[idx(e.tx, e.ty)]; if (v >= 0 && v < pr) pr = v; }
+    const cm = J.cmd, mt = J.meteo && J.meteo.type;
+    const cible = clamp((13 - pr) / 10, 0, 1) * 0.75 + (J.restants < J.total * 0.15 ? 0.2 : 0) + (J.pointe ? 0.2 : 0) + (cm && cm.etat === 'portee' && cm.t < 5 ? 0.25 : 0) + (mt === 'orage' || mt === 'brouillard' ? 0.15 : 0);
+    J.stress += (clamp(cible, 0, 1) - J.stress) * Math.min(1, dt * 2.5);
+  }
   majHud(); majPuces();
 }
 function gagner() {
   J.etat = 'gagne'; J.t = 2.2; J.score += 500 * J.niveau; son('gagne');
-  J.tirs = []; J.bombes = []; J.leurres = []; J.flaques = []; J.nuages = []; J.guide = null;
+  J.tirs = []; J.bombes = []; J.leurres = []; J.flaques = []; J.nuages = []; J.guide = null; J.guideCmd = null; J.meteo = null; J.eclairs = []; J.cadeaux = [];
+  J.stats.duree = J.tVille; noterEtoiles();
   cadrer(false, 0.016); majHud(); majPuces();
 }
 
@@ -1637,6 +2135,29 @@ function dessiner() {
     c.globalAlpha = 0.75 * a; c.fillStyle = '#6cc4ff'; ovale(c, px, py, S * 0.42, S * 0.27); ovale(c, px + S * 0.3, py + S * 0.12, S * 0.16, S * 0.1);
     c.fillStyle = 'rgba(255,255,255,.8)'; ovale(c, px - S * 0.14, py - S * 0.08, S * 0.12, S * 0.05); c.globalAlpha = 1;
   }
+  // commande en cours : le bâtiment clignote, le sac attend à la porte, ou la cible de livraison montre le temps qui reste
+  {
+    const cm = J.cmd;
+    if (cm && cm.etat !== 'attente') {
+      const prete = cm.etat === 'prete', but = prete ? cm.de : cm.vers, bx = but.px * S + m, by = but.py * S + m, pulse = 0.5 + 0.5 * Math.sin(t * 7);
+      c.strokeStyle = (prete ? 'rgba(255,210,63,' : 'rgba(123,214,90,') + (0.45 + 0.55 * pulse).toFixed(2) + ')'; c.lineWidth = S * 0.13; c.lineJoin = 'round';
+      rr(c, (but.x0 + 0.1) * S, (but.y0 + 0.08) * S, 4.8 * S, 2.8 * S, S * 0.2); c.stroke();
+      c.drawImage(sprites.halo, bx - S * 1.1, by - S * 1.1, S * 2.2, S * 2.2);
+      if (prete) { const d = S * 0.62; c.drawImage(sprites.sac, bx - d, by - d - Math.abs(Math.sin(t * 5)) * S * 0.25, d * 2, d * 2); }
+      else {
+        const k2 = clamp(cm.t / cm.max, 0, 1); c.lineWidth = S * 0.13; c.lineCap = 'round';
+        c.strokeStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(bx, by, S * 0.62, 0, TAU); c.stroke();
+        c.strokeStyle = cm.t < 5 ? '#ff4d6d' : '#7bd65a'; c.beginPath(); c.arc(bx, by, S * 0.62, -Math.PI / 2, -Math.PI / 2 + TAU * k2); c.stroke();
+        c.globalAlpha = 0.55; const d = S * 0.4; c.drawImage(sprites.sac, bx - d, by - d, d * 2, d * 2); c.globalAlpha = 1;
+      }
+    }
+  }
+  // la foudre va tomber ici : le cercle se resserre
+  for (const q of J.eclairs) {
+    const k2 = 1 - q.t / q.max, ex2 = q.x * S + m, ey2 = q.y * S + m;
+    c.fillStyle = 'rgba(255,230,90,' + (0.15 + 0.4 * k2).toFixed(2) + ')'; disque(c, ex2, ey2, S * 0.8);
+    c.strokeStyle = '#fff3b0'; c.lineWidth = S * 0.07; c.setLineDash([S * 0.18, S * 0.14]); c.lineDashOffset = t * S * 2; c.beginPath(); c.arc(ex2, ey2, S * (0.8 + (1 - k2) * 0.6), 0, TAU); c.stroke(); c.setLineDash([]);
+  }
   // nourriture et couronnes
   const sm = sprites.miam, dm = sm[0].width / 2;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -1695,6 +2216,7 @@ function dessiner() {
       if (J.etat === 'touche') { const k = clamp(1 - J.t / 1.4, 0, 1); ech = 1 - k * k; rot = k * 14; tete = tt.m[0]; }
       else if (h.invul > 0 && J.etat === 'jeu' && Math.floor(t * 10) % 2) alpha = 0.5;
       if (J.peur > 0) { const d = S * 1.5 * (1 + Math.sin(t * 8) * 0.06); c.drawImage(sprites.halo, px - d, py - d - S * 0.1, d * 2, d * 2); }
+      if (multi() >= 5 && J.etat === 'jeu') { const d = S * 1.35 * (1 + Math.sin(t * 12) * 0.07); c.globalAlpha = 0.75; c.drawImage(sprites.halo, px - d, py - d - S * 0.2, d * 2, d * 2); c.globalAlpha = 1; }
       if (h.ralenti > 0) { c.fillStyle = 'rgba(108,196,255,.3)'; disque(c, px, py, S * 1.15); }
       dessinerPerso(px, py, { tete, couleur: h.perso.couleur, anneau: '#ffd23f', marche: h.marche, ech, rot, alpha, vx: h.dx, couronne: J.peur > 0 && (J.peur > 2 || Math.floor(t * 8) % 2), gele: h.gele > 0, envers: h.envers > 0, voile: h.pue > 0 ? 'rgba(130,200,60,.38)' : h.piment > 0 ? 'rgba(255,70,30,.22)' : null });
       if (J.guide && J.guide.d && J.etat === 'jeu') {
@@ -1702,6 +2224,13 @@ function dessiner() {
         const g = J.guide.d, r = S * (1.45 + Math.abs(Math.sin(t * 6)) * 0.18), ax = px + g.x * r, ay = py - S * 0.25 + g.y * r;
         c.save(); c.translate(ax, ay); c.rotate(Math.atan2(g.y, g.x)); c.fillStyle = '#ffd23f'; c.strokeStyle = '#15302a'; c.lineWidth = S * 0.05; c.lineJoin = 'round';
         c.beginPath(); c.moveTo(S * 0.3, 0); c.lineTo(-S * 0.18, -S * 0.28); c.lineTo(-S * 0.06, 0); c.lineTo(-S * 0.18, S * 0.28); c.closePath(); c.fill(); c.stroke(); c.restore();
+      }
+      if (J.cmd && J.cmd.etat === 'portee') { const d = S * 0.36; c.drawImage(sprites.sac, px + S * 0.62, py - S * 0.05 + Math.sin(h.marche * 2) * S * 0.04, d * 2, d * 2); }
+      if (J.guideCmd && J.etat === 'jeu') {
+        // la flèche orange : vers la commande à prendre ou à livrer
+        const g = J.guideCmd, r = S * (1.85 + Math.abs(Math.sin(t * 6 + 1)) * 0.18), ax = px + g.x * r, ay = py - S * 0.25 + g.y * r;
+        c.save(); c.translate(ax, ay); c.rotate(Math.atan2(g.y, g.x)); c.fillStyle = J.cmd && J.cmd.etat === 'portee' && J.cmd.t < 5 ? '#ff4d6d' : '#ff9f1c'; c.strokeStyle = '#15302a'; c.lineWidth = S * 0.05; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(S * 0.34, 0); c.lineTo(-S * 0.2, -S * 0.3); c.lineTo(-S * 0.07, 0); c.lineTo(-S * 0.2, S * 0.3); c.closePath(); c.fill(); c.stroke(); c.restore();
       }
       if (J.etat === 'decompte') {
         // une flèche montre au joueur où il est
@@ -1751,6 +2280,14 @@ function dessiner() {
     for (let j = 0; j < 3; j++) { const a = n.ph + j * 2.1 + t * 0.9, r = S * (0.62 + Math.sin(t * 2 + n.ph + j) * 0.09); c.drawImage(sprites.nuage, n.x * S + m + Math.cos(a) * S * 0.24 - r, n.y * S + m + Math.sin(a) * S * 0.2 - r, r * 2, r * 2); }
   }
   c.globalAlpha = 1;
+  // kebabs tombés du ciel
+  for (const q of J.cadeaux) {
+    if (q.vol <= 0 && q.t < 2.5 && Math.floor(t * 8) % 2) continue;
+    const kx = q.x * S + m, ky = q.y * S + m, d = dm * 1.5, haut = q.vol > 0 ? q.vol * S * 9 : Math.abs(Math.sin(t * 5 + q.x)) * S * 0.12;
+    c.fillStyle = 'rgba(0,0,0,.25)'; ovale(c, kx, ky + S * 0.42, S * 0.3, S * 0.1);
+    if (q.vol <= 0) c.drawImage(sprites.halo, kx - d * 1.3, ky - d * 1.3, d * 2.6, d * 2.6);
+    c.drawImage(sm[2], kx - d, ky - d - haut, d * 2, d * 2);
+  }
   // pétards : en vol puis posés, avec la zone qui va sauter
   for (const b of J.bombes) {
     const kv = b.vol > 0 ? 1 - b.vol / 0.5 : 1, bx = (b.fx + (b.x - b.fx) * kv) * S + m, by = (b.fy + (b.y - b.fy) * kv) * S + m - Math.sin(kv * Math.PI) * S * 1.2;
@@ -1795,6 +2332,13 @@ function dessiner() {
   c.globalAlpha = 1;
   const hautBulle = oy + (vw < 560 ? 92 : 70) * dpr;
   for (const e of J.ennemis) if (e.bulle && e.etat !== 'maison') bulle(posX(e) * S + m, (posY(e) - (e.haut || 0)) * S + m, e.bulle.txt, hautBulle);
+  if (J.foudre) {
+    // l'éclair, du haut de l'écran jusqu'à la case
+    const fx = J.foudre.x * S + m, fy = J.foudre.y * S + m, n = 6;
+    c.lineJoin = 'miter'; c.lineCap = 'round'; c.beginPath(); c.moveTo(fx + S * 0.6, oy);
+    for (let j = 1; j <= n; j++) c.lineTo(j === n ? fx : fx + (j % 2 ? -1 : 1) * S * 0.45, oy + (fy - oy) * j / n);
+    c.strokeStyle = J.theme.deco === 'lave' ? '#ff7a1a' : '#fffbe0'; c.lineWidth = S * 0.16; c.stroke(); c.strokeStyle = '#ffd23f'; c.lineWidth = S * 0.05; c.stroke();
+  }
   // lumière d'ambiance et annonces plein écran
   c.setTransform(1, 0, 0, 1, 0, 0);
   if (!CALME && qualite > 0.7 && J.amb.length) {
@@ -1806,6 +2350,7 @@ function dessiner() {
     }
     c.globalAlpha = 1;
   }
+  dessinerMeteo(cw, chh, t, posX(h) * S + m - ox, posY(h) * S + m - oy);
   if (vignette) c.drawImage(vignette, 0, 0, cw, chh);
   if (J.peur > 0 && J.etat === 'jeu') {
     // cadre doré : c'est le moment de croquer les méchants
@@ -1828,7 +2373,8 @@ function dessinerCarte() {
   k.fillStyle = '#ffd23f';
   const fin = J.restants <= 6;
   for (let i = 0; i < J.items.length; i++) { const it = J.items[i]; if (it === 2) disque(k, (i % L.W + 0.5) * u, (((i / L.W) | 0) + 0.5) * u, u * 0.9); else if (fin && it === 1) { k.fillStyle = '#ffffff'; disque(k, (i % L.W + 0.5) * u, (((i / L.W) | 0) + 0.5) * u, u * 0.8); k.fillStyle = '#ffd23f'; } }
-  for (const e of J.ennemis) { if (e.etat === 'retour' || (e.pv.id === 'cache' && e.pv.phase === 'actif')) continue; k.fillStyle = e.etat === 'peur' ? '#bcd6ff' : e.perso.couleur; disque(k, (posX(e) + 0.5) * u, (posY(e) + 0.5) * u, u * 1.0); }
+  { const cm = J.cmd; if (cm && cm.etat !== 'attente') { const but = cm.etat === 'prete' ? cm.de : cm.vers; k.fillStyle = cm.etat === 'prete' ? '#ffd23f' : '#7bd65a'; if (Math.floor(J.temps * 4) % 2) k.fillRect((but.x0 + 0.5) * u, (but.y0 + 0.5) * u, 4 * u, 2 * u); } }
+  if (!(J.meteo && J.meteo.type === 'brouillard')) for (const e of J.ennemis) { if (e.etat === 'retour' || (e.pv.id === 'cache' && e.pv.phase === 'actif')) continue; k.fillStyle = e.etat === 'peur' ? '#bcd6ff' : e.perso.couleur; disque(k, (posX(e) + 0.5) * u, (posY(e) + 0.5) * u, u * 1.0); }
   k.fillStyle = '#ffffff'; disque(k, (posX(J.hero) + 0.5) * u, (posY(J.hero) + 0.5) * u, u * 1.25);
   k.strokeStyle = 'rgba(255,255,255,.7)'; k.lineWidth = d; k.strokeRect(cam.x * u, cam.y * u, cv.width / S * u, cv.height / S * u);
 }
@@ -1837,6 +2383,7 @@ function dessinerCarte() {
 const COEUR = '<svg viewBox="0 0 24 24"><path d="M12 21C4 15 2 11.5 2 8.3 2 5.5 4.2 3.5 6.8 3.5c2 0 3.8 1.1 5.2 3 1.4-1.9 3.2-3 5.2-3C19.8 3.5 22 5.5 22 8.3c0 3.2-2 6.7-10 12.7z" fill="#ff4d6d"/></svg>';
 const I_SON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff8e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="#fff8e6"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 const I_MUET = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff8e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="#fff8e6"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>';
+const I_SANSMUS = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff8e6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.500V6l10-2v11"/><circle cx="6.500" cy="17.500" r="2.500" fill="#fff8e6"/><circle cx="16.500" cy="15" r="2.500" fill="#fff8e6"/><path d="M3.500 3.500l17 17" stroke="#ff6b5e" stroke-width="2.600"/></svg>';
 const I_PAUSE = '<svg viewBox="0 0 24 24" fill="#fff8e6"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>';
 const I_ECRAN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff8e6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const CORNES = '<svg class="cornes" viewBox="0 0 100 40" aria-hidden="true"><path d="M30 38C30 14 20 6 6 4c2 12 4 24 10 34z" fill="#e5383b" stroke="#5a0c14" stroke-width="3" stroke-linejoin="round"/><path d="M70 38C70 14 80 6 94 4c-2 12-4 24-10 34z" fill="#e5383b" stroke="#5a0c14" stroke-width="3" stroke-linejoin="round"/></svg>';
@@ -1847,6 +2394,15 @@ function majHud(force) {
   if (force || hudVu.reste !== J.restants) { hudVu.reste = J.restants; $('#hud-reste').textContent = J.restants + (etroit ? '' : ' à manger'); }
   if (force || hudVu.vies !== J.vies) { hudVu.vies = J.vies; const v = Math.max(0, J.vies); $('#hud-vies').innerHTML = v > (etroit ? 3 : 6) ? COEUR + '<b>×' + v + '</b>' : new Array(v + 1).join(COEUR); }
   if (force) { $('#hud-niveau').textContent = etroit ? 'Reste' : 'Niveau ' + J.niveau; $('#hud-ville').textContent = J.ville.nom; $('#hud-tete').src = J.hero.perso.url; }
+  const mu = multi(), fq = Math.round(J.fievre / 4);
+  if (force || hudVu.fq !== fq || hudVu.mu !== mu) { hudVu.fq = fq; hudVu.mu = mu; const b = $('#hud-multi'); b.textContent = '×' + mu; b.className = mu >= 5 ? 'feu' : mu > 1 ? 'chaud' : ''; $('#hud-fievre').style.width = Math.round(J.fievre) + '%'; }
+  // la ligne d'état : commande en cours, météo, heure de pointe
+  let info = ''; const cm = J.cmd, mt = J.meteo;
+  if (cm && cm.etat === 'prete') info = 'Commande prête : ' + cm.de.nom; else if (cm && cm.etat === 'portee') info = 'À livrer : ' + cm.vers.nom + ', ' + Math.max(0, Math.ceil(cm.t)) + ' s';
+  if (mt) info += (info ? '  ·  ' : '') + mt.nom + ' ' + Math.max(0, Math.ceil(mt.t)) + ' s';
+  if (J.pointe) info += (info ? '  ·  ' : '') + 'Heure de pointe';
+  if (J.etat !== 'jeu' && J.etat !== 'decompte') info = '';
+  if (force || hudVu.info !== info) { hudVu.info = info; const el = $('#infos'); el.textContent = info; el.hidden = !info; el.className = cm && cm.etat === 'portee' && cm.t < 5 ? 'urgent' : ''; }
   const jq = Math.round(J.jauge * 30);
   if (force || hudVu.jauge !== jq) { hudVu.jauge = jq; const b = $('#b-rot'); b.style.setProperty('--j', J.jauge.toFixed(3)); b.classList.toggle('pret', J.jauge >= 1); }
 }
@@ -1864,48 +2420,68 @@ function majPuces(force) {
 function panneau(html) { $('#boite').innerHTML = html; $('#panneau').hidden = false; const b = $('#boite button'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { } } }
 function fermerPanneau() { $('#panneau').hidden = true; $('#boite').innerHTML = ''; }
 function afficherIntro() {
-  J.etat = 'intro';
-  const serre = J.ennemis.length > 5;
+  J.etat = 'intro'; $('#alerte').hidden = true;
+  const serre = J.ennemis.length > 4;
   const li = J.ennemis.map(e => '<li style="--c:' + e.perso.couleur + '"><span class="diable">' + CORNES + '<img alt="" src="' + e.perso.urlM + '"></span><div><b>' + echapper(e.perso.nom) + '</b><span>' + POUVOIRS[e.pv.id].nom + (serre ? '' : '. ' + POUVOIRS[e.pv.id].desc) + '</span></div></li>').join('');
-  const tour = etape(J.niveau).tour;
-  panneau('<p class="sur">Niveau ' + J.niveau + ' · la tournée de SEMA' + (tour > 1 ? ', tour ' + tour : '') + '</p><p><span class="ville grande">' + echapper(J.ville.nom) + '</span></p><h2>' + echapper(J.titre) + '</h2><p>' + (J.ennemis.length > 1 ? 'Ils sont ' + J.ennemis.length + ' à te poursuivre :' : 'Attention, on te poursuit :') + '</p><ul class="liste' + (serre ? ' serre' : '') + '">' + li + '</ul>'
-    + '<p class="astuce">Mange tout ! Une couronne, et c\'est toi qui leur cours après. Quand la jauge est pleine, appuie sur <b>BURP</b>' + (TACTILE ? '' : ' (ou la barre d\'espace)') + ' : ton gros rot assomme les méchants autour de toi.</p>'
+  const tour = etape(J.niveau).tour, m = lire(CLE, {}) || {}, deja = (m.etoiles && m.etoiles[J.diff] && m.etoiles[J.diff][J.niveau]) || 0;
+  const restos = J.lieux.filter(l => l.type === 'resto').map(l => l.nom), autres = J.lieux.filter(l => l.type !== 'resto').map(l => l.nom);
+  const liste = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0];
+  let lieux = '';
+  if (J.cmd) lieux = '<p class="astuce"><b>Commandes à livrer.</b> Quand ' + echapper(liste(restos)) + ' t\'appelle' + (restos.length > 1 ? 'nt' : '') + ', prends la commande à la porte et livre-la' + (autres.length ? ' (' + echapper(liste(autres)) + '…)' : '') + ' avant qu\'elle refroidisse.</p>';
+  panneau('<p class="sur">Niveau ' + J.niveau + ' · la tournée de SEMA' + (tour > 1 ? ', tour ' + tour : '') + '</p><p><span class="ville grande">' + echapper(J.ville.nom) + '</span></p><h2>' + echapper(J.titre) + '</h2>'
+    + '<ul class="defis"><li>' + ETOILE(deja >= 1) + 'Mange tout</li><li>' + ETOILE(deja >= 2) + echapper(J.defis[0].txt) + '</li><li>' + ETOILE(deja >= 3) + echapper(J.defis[1].txt) + '</li></ul>'
+    + '<p>' + (J.ennemis.length > 1 ? 'Ils sont ' + J.ennemis.length + ' à te poursuivre :' : 'Attention, on te poursuit :') + '</p><ul class="liste' + (serre ? ' serre' : '') + '">' + li + '</ul>' + lieux
+    + '<p class="astuce">Mange sans t\'arrêter pour faire monter ton appétit jusqu\'à ×5. Jauge pleine : appuie sur <b>BURP</b>' + (TACTILE ? '' : ' (ou la barre d\'espace)') + ' et ton gros rot assomme les méchants.</p>'
     + '<div class="actions"><button class="bouton grand" data-action="go">C\'est parti !</button><button class="bouton second" data-action="quitter">Changer de personnage</button></div>');
 }
 function record() { const m = lire(CLE, {}) || {}; return (m.records && m.records[J.diff]) || null; }
 // La médaille de fin de ville, selon la façon dont on a joué.
 function medaille() {
-  const st = J.stats, v = J.ville, duree = J.temps - st.t0;
+  const st = J.stats, v = J.ville;
+  if (st.livraisons >= 3) return 'Livreur en or ' + v.de;
   if (!st.pertes && st.croques >= 3) return 'Terreur des méchants ' + v.de;
   if (!st.pertes) return 'Intouchable ' + v.de;
   if (st.croques >= 4) return 'Croqueur de méchants ' + v.de;
+  if (st.oufs >= 4) return 'Casse-cou ' + v.de;
   if (st.rots >= 2) return 'Roi du rot ' + v.de;
   if (st.pets >= 3) return 'Nez bouché ' + v.de;
-  if (duree < 75) return 'Éclair ' + v.de;
+  if (st.duree < 75) return 'Éclair ' + v.de;
   return 'Gros appétit ' + v.de;
 }
+// Garde le meilleur score et le classement de la famille (cinq parties par difficulté). Rend le rang de la partie en cours.
 function noterRecord() {
-  const m = lire(CLE, {}) || {}; m.records = m.records || {};
+  const m = lire(CLE, {}) || {}; m.records = m.records || {}; m.scores = m.scores || {};
   const r = m.records[J.diff], nouveau = !r || J.score > r.score;
   if (nouveau) m.records[J.diff] = { score: J.score, niveau: J.niveau, qui: J.hero.perso.nom, ville: J.ville.nom };
-  ecrire(CLE, m); return nouveau;
+  let l = (m.scores[J.diff] || []).filter(s => s.id !== J.partieId);
+  if (J.score > 0) l.push({ id: J.partieId, qui: J.hero.perso.nom, pid: J.hero.perso.id, score: J.score, ville: J.ville.nom, niveau: J.niveau });
+  l.sort((a, b) => b.score - a.score); l = l.slice(0, 5); m.scores[J.diff] = l;
+  ecrire(CLE, m);
+  return { nouveau, rang: l.findIndex(s => s.id === J.partieId) + 1 };
 }
-function chiffres() { return '<div class="chiffres"><div><b>' + J.score.toLocaleString('fr-FR') + '</b><span>points</span></div><div><b>' + J.niveau + '</b><span>niveau</span></div></div>'; }
+function chiffres() { return '<div class="chiffres"><div><b>' + J.score.toLocaleString('fr-FR') + '</b><span>points</span></div><div><b>' + J.niveau + '</b><span>niveau</span></div><div><b>' + J.stats.livraisons + '</b><span>livraisons</span></div></div>'; }
 function afficherGagne() {
   noterRecord();
-  const suite = etape(J.niveau + 1);
-  panneau('<p class="sur">Niveau ' + J.niveau + ' réussi</p><h2>Bravo ' + echapper(J.hero.perso.nom) + ' !</h2><p class="medaille">' + echapper(medaille()) + '</p>'
-    + '<p class="route"><span class="ville sortie">' + echapper(J.ville.nom) + '</span><span class="fleche" aria-hidden="true">➜</span><span class="ville">' + echapper(suite.ville.nom) + '</span></p><p>Tu as tout mangé. Prochaine étape : ' + echapper(suite.titre) + '.</p>' + chiffres()
-    + '<div class="actions"><button class="bouton grand" data-action="suite">Niveau suivant</button><button class="bouton second" data-action="quitter">Arrêter</button></div>');
+  const suite = etape(J.niveau + 1), ok = J.defisOk || [false, false];
+  panneau('<p class="sur">Niveau ' + J.niveau + ' réussi</p><h2>Bravo ' + echapper(J.hero.perso.nom) + ' !</h2><p class="etoiles grandes">' + etoiles3(J.etoiles) + '</p>'
+    + '<ul class="defis"><li class="ok">' + ETOILE(true) + 'Tout mangé</li><li class="' + (ok[0] ? 'ok' : 'non') + '">' + ETOILE(ok[0]) + echapper(J.defis[0].txt) + '</li><li class="' + (ok[1] ? 'ok' : 'non') + '">' + ETOILE(ok[1]) + echapper(J.defis[1].txt) + '</li></ul>'
+    + '<p class="medaille">' + echapper(medaille()) + '</p>'
+    + '<p class="route"><span class="ville sortie">' + echapper(J.ville.nom) + '</span><span class="fleche" aria-hidden="true">➜</span><span class="ville">' + echapper(suite.ville.nom) + '</span></p>' + chiffres()
+    + '<div class="actions"><button class="bouton grand" data-action="suite">' + echapper(suite.ville.nom) + ', on y va !</button>' + (J.etoiles < 3 ? '<button class="bouton second" data-action="rejouer-ville">Rejouer pour les 3 étoiles</button>' : '') + '<button class="bouton second" data-action="quitter">Arrêter</button></div>');
+  son('etoile');
 }
 function afficherFin() {
-  const nouveau = noterRecord(), r = record();
-  panneau('<p class="sur">Partie terminée à <span class="ville">' + echapper(J.ville.nom) + '</span></p><h2>' + (J.coupable ? 'Attrapé par ' + echapper(J.coupable) + ' !' : 'Attrapé !') + '</h2><p>' + (nouveau ? 'Nouveau record en ' + DIFFS[J.diff].nom.toLowerCase() + '.' : (r ? 'Record à battre : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + echapper(r.qui) + '.' : '')) + '</p>' + chiffres()
-    + '<div class="actions"><button class="bouton grand" data-action="rejouer">Rejouer</button><button class="bouton second" data-action="quitter">Changer de personnage</button></div>');
+  const res = noterRecord(), r = record();
+  let phrase = '';
+  if (res.rang === 1) phrase = 'Tu prends la première place du classement de la famille !';
+  else if (res.rang > 1) phrase = 'Tu es ' + res.rang + 'e du classement de la famille. Record à battre : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + echapper(r.qui) + '.';
+  else if (r) phrase = 'Record à battre : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + echapper(r.qui) + '.';
+  panneau('<p class="sur">Partie terminée à <span class="ville">' + echapper(J.ville.nom) + '</span></p><h2>' + (J.coupable ? 'Attrapé par ' + echapper(J.coupable) + ' !' : 'Attrapé !') + '</h2><p>' + phrase + '</p>' + chiffres()
+    + '<div class="actions"><button class="bouton grand" data-action="rejouer-ville">Encore une ! Rejouer ' + echapper(J.ville.nom) + '</button>' + (J.niveau > 1 ? '<button class="bouton second" data-action="rejouer">Repartir de Drancy</button>' : '') + '<button class="bouton second" data-action="quitter">Changer de personnage</button></div>');
 }
 function pause() {
   if (J.etat !== 'jeu' && J.etat !== 'decompte') return;
-  J.avantPause = J.etat; J.etat = 'pause';
+  J.avantPause = J.etat; J.etat = 'pause'; majHud();
   panneau('<p class="sur">Niveau ' + J.niveau + ' · ' + echapper(J.ville.nom) + '</p><h2>Pause</h2>' + chiffres() + '<div class="actions"><button class="bouton grand" data-action="reprendre">Reprendre</button><button class="bouton second" data-action="quitter">Quitter la partie</button></div>');
 }
 function echapper(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
@@ -1914,21 +2490,27 @@ $('#panneau').addEventListener('click', ev => {
   const a = b.dataset.action; initSon();
   if (a === 'go') { fermerPanneau(); J.etat = 'decompte'; J.t = 1.8; J.dernierTic = 9; }
   else if (a === 'suite') { fermerPanneau(); J.niveau++; preparerNiveau(); }
-  else if (a === 'rejouer') { fermerPanneau(); nouvellePartie(); }
+  else if (a === 'rejouer') { fermerPanneau(); nouvellePartie(1); }
+  else if (a === 'rejouer-ville') { fermerPanneau(); nouvellePartie(J.niveau); }
   else if (a === 'reprendre') { fermerPanneau(); J.etat = J.avantPause || 'jeu'; }
   else if (a === 'quitter') { if (J.score > 0) noterRecord(); fermerPanneau(); quitter(); }
 });
 function quitter() {
-  J.etat = 'choix'; zone.hidden = true; $('#choix').hidden = false; document.body.classList.remove('en-jeu');
+  J.etat = 'choix'; zone.hidden = true; $('#choix').hidden = false; document.body.classList.remove('en-jeu'); $('#alerte').hidden = true; $('#infos').hidden = true;
   try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { }
   afficherRecord(); window.scrollTo(0, 0);
 }
 $('#b-pause').innerHTML = I_PAUSE; $('#b-ecran').innerHTML = I_ECRAN;
-function majBoutonSon() { const b = $('#b-son'); b.innerHTML = sonOn ? I_SON : I_MUET; b.classList.toggle('coupe', !sonOn); }
+function majBoutonSon() { const b = $('#b-son'); b.innerHTML = !sonOn ? I_MUET : musOn ? I_SON : I_SANSMUS; b.classList.toggle('coupe', !sonOn); b.setAttribute('aria-label', !sonOn ? 'Son coupé' : musOn ? 'Son et musique' : 'Bruitages sans musique'); }
 majBoutonSon();
 $('#b-pause').addEventListener('click', pause);
 $('#b-rot').addEventListener('click', () => { initSon(); roter(); });
-$('#b-son').addEventListener('click', () => { sonOn = !sonOn; const m = lire(CLE, {}) || {}; m.son = sonOn; ecrire(CLE, m); majBoutonSon(); initSon(); });
+// un appui : sans musique ; un deuxième : silence ; un troisième : tout revient
+$('#b-son').addEventListener('click', () => {
+  if (sonOn && musOn) musOn = false; else if (sonOn) sonOn = false; else { sonOn = true; musOn = true; }
+  const m = lire(CLE, {}) || {}; m.son = sonOn; m.musique = musOn; ecrire(CLE, m); majBoutonSon(); initSon();
+  alerte(!sonOn ? 'Son coupé' : musOn ? 'Son et musique' : 'Bruitages sans musique', 'cmd');
+});
 const racine = document.documentElement;
 if (!(racine.requestFullscreen || racine.webkitRequestFullscreen)) $('#b-ecran').hidden = true;
 $('#b-ecran').addEventListener('click', () => {
@@ -1982,9 +2564,25 @@ function lancerBoucle() { if (!tourne) { tourne = true; dernier = performance.no
 
 // ---------- Accueil ----------
 function afficherRecord() {
-  const m = lire(CLE, {}) || {}, r = m.records && m.records[J.diff];
-  $('#record').textContent = r ? 'Record en ' + DIFFS[J.diff].nom.toLowerCase() + ' : ' + r.score.toLocaleString('fr-FR') + ' points, ' + (r.ville ? 'jusqu\'à ' + r.ville + ' (niveau ' + r.niveau + ')' : 'niveau ' + r.niveau) + ', par ' + r.qui + '.' : '';
+  const m = lire(CLE, {}) || {}, l = (m.scores && m.scores[J.diff]) || [], r = m.records && m.records[J.diff];
+  $('#record').textContent = !l.length && r ? 'Record en ' + DIFFS[J.diff].nom.toLowerCase() + ' : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + r.qui + '.' : '';
+  // le classement de la famille : les cinq meilleures parties de cette difficulté, sur cet appareil
+  $('#classement').innerHTML = l.map((s, i) => { const p = persoDe(s.pid); return '<li><span class="rang">' + (i + 1) + '</span>' + (p && p.url ? '<img alt="" src="' + p.url + '">' : '<span class="sans"></span>') + '<b>' + echapper(s.qui) + '</b><span>' + s.score.toLocaleString('fr-FR') + ' points, jusqu\'à ' + echapper(s.ville) + '</span></li>'; }).join('');
+  $('#bloc-classement').hidden = !l.length;
+  $('#titre-classement').textContent = 'Le classement de la famille en ' + DIFFS[J.diff].nom.toLowerCase();
+  afficherTournee();
 }
+// La tournée : les villes déjà atteintes dans cette difficulté, avec leurs étoiles. On peut repartir de n'importe laquelle.
+function afficherTournee() {
+  const m = lire(CLE, {}) || {}, att = Math.min(VILLES.length, (m.atteint && m.atteint[J.diff]) || 1), et = (m.etoiles && m.etoiles[J.diff]) || {};
+  if (J.depart > att) J.depart = 1;
+  let html = '', total = 0;
+  for (let n = 1; n <= att; n++) { const e = et[n] || 0; total += e; html += '<button type="button" class="etape" data-depart="' + n + '" aria-pressed="' + (n === J.depart) + '"><span class="ville">' + echapper(VILLES[n - 1].nom) + '</span><span class="etoiles">' + etoiles3(e) + '</span></button>'; }
+  if (att < VILLES.length) html += '<span class="etape ferme"><span class="ville">?</span><span class="etoiles">Finis ' + echapper(VILLES[att - 1].nom) + '</span></span>';
+  $('#tournee').innerHTML = html;
+  $('#total-etoiles').textContent = total ? total + ' étoile' + (total > 1 ? 's' : '') + ' sur ' + VILLES.length * 3 : '';
+}
+$('#tournee').addEventListener('click', ev => { const b = ev.target.closest('[data-depart]'); if (!b) return; J.depart = +b.dataset.depart; afficherTournee(); });
 function afficherCartes() {
   const box = $('#cartes'); box.innerHTML = '';
   for (const p of tous()) {
@@ -2075,7 +2673,7 @@ Promise.all(tous().map(preparerPortrait)).then(() => {
 });
 
 // Pour les essais : avancer le jeu à la main (un onglet en arrière-plan fige requestAnimationFrame).
-window.__sema = { J, DIFFS, POUVOIRS, THEMES, VILLES, etape, roter, PERSOS, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
+window.__sema = { J, DIFFS, POUVOIRS, THEMES, VILLES, LIEUX, etape, roter, PERSOS, lancerMeteo, porteLieu, multi, chauffer, majHud, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
 })();
 
 </script>
