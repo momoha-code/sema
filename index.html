@@ -552,8 +552,7 @@ const CONNUS = {
   bibo: { nom: 'Bibo', couleur: '#a4133c', pouvoir: 'ombre', famille: 4 },
   sousa: { nom: 'Sousa', couleur: '#e8478a', pouvoir: 'feu', famille: 4 },
   yassou: { nom: 'Yassou', couleur: '#e09a2b', pouvoir: 'saut', famille: 5 },
-  jasmine: { nom: 'Jasmine', couleur: '#d9779f', pouvoir: 'pleurs', famille: 5 },
-  elyas: { nom: 'Elyas', couleur: '#7d6ee7', pouvoir: 'teleport', famille: 6 }
+  jasmine: { nom: 'Jasmine', couleur: '#d9779f', pouvoir: 'pleurs', famille: 5 }
 };
 const COULEURS_PLUS = ['#c7683c', '#6bbf59', '#d95fb0', '#e09a2b', '#2bb5a0', '#8d6e63', '#4aa3df', '#7d6ee7'];
 const POUVOIRS_PLUS = ['turbo', 'teleport', 'feu', 'bombe', 'vertige', 'glace', 'saut', 'cache', 'pleurs', 'pet', 'boule', 'ombre'];
@@ -3767,7 +3766,9 @@ function pageVoix() {
 // ---------- Version 7.4 : l'Éclair Masqué, le méchant surprise ----------
 // De temps en temps, il traverse la ville en ligne droite, par-dessus les murs, et lâche des pouvoirs au passage. Il ne prend jamais de vie :
 // s'il te touche, il te vole ton rot. Un rot bien placé (ou une couronne) l'arrête : on gagne des pièces et un renfort de la famille.
-const MASQUE = { nom: 'l\'Éclair Masqué', couleur: '#7a3cf0' };
+const ESSAI = typeof SURPRISE !== 'undefined' ? SURPRISE : null;
+const MASQUE = { nom: ESSAI ? ESSAI.nom : 'l\'Éclair Masqué', couleur: '#7a3cf0', img: null };
+if (ESSAI) charger(ESSAI.photo).then(im => { MASQUE.img = im; });
 const MASQUE_CRIS = ['Trop lent !', 'Zioum !', 'Attrape-moi si tu peux !', 'Qui suis-je ?', 'Salut les escargots !'];
 const delaiMasque = () => (J.diff === 'mini' ? 50 : J.diff === 'facile' ? 42 : 32) + Math.random() * 18;
 function majMasque(dt) {
@@ -3779,10 +3780,10 @@ function majMasque(dt) {
     k.etat = 'annonce'; k.t = k.max = J.diff === 'mini' ? 2.6 : J.diff === 'facile' ? 2.2 : 1.7; k.sens = Math.random() < 0.5 ? 1 : -1; k.hor = Math.random() < 0.5;
     k.ligne = k.hor ? h.ty : h.tx; k.vole = false;
     // les pouvoirs du passage : trois différents, plus doux pour les petits
-    const choix = melanger(J.diff === 'mini' ? ['nuage', 'flaques', 'sosies'] : J.diff === 'facile' ? ['nuage', 'flaques', 'sosies', 'glace'] : ['nuage', 'flaques', 'sosies', 'glace', 'petard', 'reveil']).slice(0, J.diff === 'mini' ? 1 : J.diff === 'facile' ? 2 : 3);
+    const choix = melanger(ESSAI ? ['glace', 'flaques', 'sosies', 'reveil'].slice(J.diff === 'mini' ? 1 : 0, J.diff === 'mini' ? 3 : 4) : J.diff === 'mini' ? ['nuage', 'flaques', 'sosies'] : J.diff === 'facile' ? ['nuage', 'flaques', 'sosies', 'glace'] : ['nuage', 'flaques', 'sosies', 'glace', 'petard', 'reveil']).slice(0, J.diff === 'mini' ? 1 : J.diff === 'facile' ? 2 : 3);
     const c0 = k.hor ? h.tx : h.ty;
     k.lots = choix.map((q, i) => ({ q, en: c0 + k.sens * (i - (choix.length - 1) / 2) * 4.5 }));
-    alerte('L\'Éclair Masqué arrive ! Quitte sa ligne, ou rote quand il passe', 'pointe'); son('masque');
+    alerte((ESSAI ? MASQUE.nom : 'L\'Éclair Masqué') + ' arrive ! Quitte sa ligne, ou rote quand il passe', 'pointe'); son('masque');
     return;
   }
   if (k.etat === 'annonce') {
@@ -3826,7 +3827,7 @@ function demasquer() {
   const k = J.masque, x = clamp(k.x, 1, L.W - 2), y = clamp(k.y, 1, L.H - 2);
   k.etat = 'attente'; k.t = delaiMasque() + 15; J.bourse += 15; exploit('demasque');
   etincelles(x, y, '#ffd23f', 30); etincelles(x, y, '#5ff0e0', 20); fumee(x, y, '#7a3cf0'); J.ondes.push({ x, y, t: 0.6, max: 0.6, r: 3, col: '#ffd23f' }); J.secousse = Math.max(J.secousse, 0.9);
-  gain(1000, x, y, '#ffd23f'); son('etoile'); alerte('Éclair Masqué arrêté ! +15 pièces', 'defi'); appelerRenfort();
+  gain(1000, x, y, '#ffd23f'); son('etoile'); alerte((ESSAI ? MASQUE.nom : 'Éclair Masqué') + ' arrêté ! +15 pièces', 'defi'); appelerRenfort();
 }
 function dessinerLigneMasque(x0, x1, y0, y1, t) {
   const k = J.masque; if (!k || k.etat !== 'annonce') return;
@@ -3850,6 +3851,11 @@ function dessinerMasque(t) {
   c.strokeStyle = '#0c5a57'; c.lineWidth = R * 0.42; for (let z = 0; z < 2; z++) { c.beginPath(); c.moveTo(-dx * R * 0.4, R * 0.62 - dy * R * 0.4); for (let j = 1; j <= 5; j++) { const w = Math.sin(t * 26 + j * 1.1) * R * 0.16 * j * 0.6; c.lineTo(-dx * R * (0.4 + j * 0.42) + (dy ? w : 0), R * 0.62 - dy * R * (0.4 + j * 0.42) + (dx ? w : 0)); } c.stroke(); c.strokeStyle = '#2fd6c4'; c.lineWidth = R * 0.3; }
   // corps, puis tête masquée
   c.strokeStyle = '#1d0b45'; c.lineWidth = R * 0.07; c.fillStyle = '#7a3cf0'; c.beginPath(); c.ellipse(0, R * 0.95, R * 0.5, R * 0.36, 0, 0, TAU); c.fill(); c.stroke();
+  if (MASQUE.img) {
+    c.save(); c.beginPath(); c.arc(0, 0, R * 0.95, 0, TAU); c.clip(); c.drawImage(MASQUE.img, -R * 0.95, -R * 0.95, R * 1.9, R * 1.9); c.restore();
+    c.lineWidth = R * 0.13; c.strokeStyle = '#ffd23f'; c.beginPath(); c.arc(0, 0, R * 0.95, 0, TAU); c.stroke(); c.lineWidth = R * 0.04; c.strokeStyle = '#1d0b45'; c.beginPath(); c.arc(0, 0, R * 1.02, 0, TAU); c.stroke();
+    c.restore(); return;
+  }
   c.rotate(dx * 0.14); c.fillStyle = '#7a3cf0'; c.beginPath(); c.arc(0, 0, R * 0.9, 0, TAU); c.fill(); c.stroke();
   c.fillStyle = '#34127a'; c.beginPath(); c.ellipse(0, -R * 0.08, R * 0.82, R * 0.36, 0, 0, TAU); c.fill();
   c.fillStyle = '#ffffff'; for (const s of [-1, 1]) { c.save(); c.translate(s * R * 0.34 + dx * R * 0.06, -R * 0.08 + dy * R * 0.06); c.rotate(s * 0.35); c.beginPath(); c.ellipse(0, 0, R * 0.24, R * 0.15, 0, 0, TAU); c.fill(); c.restore(); }
