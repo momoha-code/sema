@@ -315,6 +315,41 @@ body.fige { overflow: hidden; }
   #fenetre .boite { padding: 14px 12px 18px; }
   #fenetre h2 { font-size: 1.3rem; top: -8px; }
 }
+
+/* ---------- Version 7 : missions du jour, carnet de tournée, difficulté rapide ---------- */
+#b-diff { padding: 10px 18px; border-radius: 99px; border: 3px solid var(--soleil); background: transparent; color: var(--creme); font-family: var(--titre); font-weight: 600; font-size: 1.05rem; }
+#b-diff::after { content: ' ▾'; color: var(--soleil); }
+#hud-defis { display: inline-flex; gap: 1px; }
+#hud-defis:empty { display: none; }
+#hud-defis .etoile { width: 18px; height: 18px; }
+.souci { color: #b3261e !important; font-weight: 500; }
+/* des boutons de boutique à la taille d'un doigt ; la barre « Jouer » ne recouvre plus ce qu'on amène en bas de l'écran */
+.article .bouton { min-height: 46px; min-width: 96px; justify-content: center; padding: 9px 16px; }
+html { scroll-padding-bottom: 130px; }
+.hud .rond { position: relative; }
+.hud .rond::after { content: ''; position: absolute; top: -6px; right: -4px; bottom: -6px; left: -4px; }
+/* les boutons collés en bas du panneau couvrent aussi sa marge : plus de texte qui dépasse dessous */
+.panneau .actions { bottom: -16px; padding-bottom: 20px; margin-bottom: -14px; }
+.missions { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 12px; }
+.missions:empty { display: none; }
+.titre-missions { grid-column: 1 / -1; font-family: var(--titre); font-weight: 600; font-size: 1rem; color: var(--soleil); }
+.mission { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+.mission b { font-weight: 500; line-height: 1.15; }
+.mission small { font-size: .8rem; color: #bcd9c8; }
+.mission.ok { background: rgba(123, 214, 90, .2); }
+.mission.ok small { color: #c8f0b4; }
+.serie { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+.serie .pips { display: inline-flex; gap: 4px; }
+.serie .pips i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, .2); border: 2px solid rgba(255, 255, 255, .35); }
+.serie .pips i.on { background: var(--soleil); border-color: #b98a12; }
+.carnet { display: flex; flex-direction: column; gap: 12px; }
+.carnet .page { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 10px; padding: 10px 12px; border-radius: 16px; background: #f1e6c8; }
+.carnet .page .tete { flex: 1 1 100%; }
+.carnet .tampon { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 92px; font-size: .74rem; line-height: 1.1; text-align: center; color: #8a7f63; }
+.carnet .tampon canvas { width: 56px; height: 56px; }
+.carnet .tampon.ok { color: #24423a; font-weight: 500; }
+.carnet .tampon.ok canvas { transform: rotate(-8deg); }
+@media (max-width: 560px) { #b-diff { padding: 8px 12px; font-size: .92rem; } #hud-defis .etoile { width: 14px; height: 14px; } .carnet .tampon { width: 76px; } }
 </style>
 </head>
 <body>
@@ -322,7 +357,7 @@ body.fige { overflow: hidden; }
   <header class="titre">
     <p class="sur">Le grand labyrinthe de la famille</p>
     <h1>S<span>E</span>M<span>A</span></h1>
-    <p class="regle">Mange tout, livre les commandes de Mamagaya ou du Mac Hallal, et sème les autres de Drancy jusqu'à Paris. Gagne des pièces, monte de niveau, habille ton personnage et décroche les trophées.</p>
+    <p class="regle">Mange tout de Drancy à Paris, sème les méchants et gagne des pièces !</p>
   </header>
   <section>
     <h2><span class="num">1</span>Qui veux-tu être ?</h2>
@@ -352,8 +387,10 @@ body.fige { overflow: hidden; }
       <div class="boutons">
         <button type="button" class="bouton" data-fenetre="boutique">Boutique</button>
         <button type="button" class="bouton second" data-fenetre="trophees" id="b-trophees">Trophées</button>
+        <button type="button" class="bouton second" data-fenetre="carnet" id="b-carnet">Carnet</button>
         <button type="button" class="bouton second" data-fenetre="stats">Mes chiffres</button>
       </div>
+      <div class="missions" id="profil-missions"></div>
     </div>
   </section>
   <section>
@@ -371,13 +408,14 @@ body.fige { overflow: hidden; }
   </section>
   <div class="lancer">
     <button id="jouer" disabled>Jouer</button>
+    <button type="button" id="b-diff" aria-label="Changer de difficulté"></button>
     <p id="record"></p>
   </div>
   <section id="bloc-classement" hidden>
     <h2 id="titre-classement">Le classement de la famille</h2>
     <ol id="classement"></ol>
   </section>
-  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran. Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi. Le bouton du son a trois positions : avec musique, sans musique, silence. Les pièces, les achats et les trophées sont gardés sur cet appareil.</p>
+  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran (toucher l'écran du côté où tu veux aller marche aussi). Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi. Le bouton du son a trois positions : avec musique, sans musique, silence. Les pièces, les achats et les trophées sont gardés sur cet appareil.</p>
 </main>
 <div id="fenetre" hidden><div class="boite" id="fenetre-boite"></div></div>
 
@@ -385,7 +423,7 @@ body.fige { overflow: hidden; }
   <canvas id="toile"></canvas>
   <div class="hud">
     <div class="bloc"><img id="hud-tete" alt=""><div><span class="etq">Score</span><b id="hud-score">0</b><span class="fievre"><i id="hud-fievre"></i></span></div><b id="hud-multi">×1</b></div>
-    <div class="bloc"><span class="ville" id="hud-ville">Drancy</span><div><span class="etq" id="hud-niveau">Niveau 1</span><b id="hud-reste">0</b></div></div>
+    <div class="bloc"><span class="ville" id="hud-ville">Drancy</span><div><span class="etq" id="hud-niveau">Niveau 1</span><b id="hud-reste">0</b></div><span id="hud-defis"></span></div>
     <div class="bloc"><span id="hud-vies"></span>
       <button class="rond" id="b-son" aria-label="Couper ou remettre le son"></button>
       <button class="rond" id="b-ecran" aria-label="Plein écran"></button>
@@ -404,7 +442,7 @@ body.fige { overflow: hidden; }
 <script>
 (() => {
 'use strict';
-// SEMA : jeu de labyrinthe et de poursuite de la famille (version 6 : profils, pièces, boutique et trophées, défi du jour, survie, tournoi, chef des méchants, tramway, objets).
+// SEMA : jeu de labyrinthe et de poursuite de la famille (version 7 : profils, boutique, trophées, missions du jour, carnet de tournée, défi du jour, survie, tournoi, chef des méchants, tramway, objets).
 // Les personnages viennent de PHOTOS : { cle: { nom, choix: image de l'écran de choix, mechant: [images du méchant] } }.
 // Tout prénom déposé dans <DRIVE>\Photos\Icones devient un personnage au prochain build (voir sources\icones.py).
 // Les joueurs ajoutés depuis la page sont gardés dans le navigateur (clé CLE_INV).
@@ -415,7 +453,21 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const D4 = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }];
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const CLE = 'sema', CLE_INV = 'sema-invites';
-function lire(cle, def) { try { const v = JSON.parse(localStorage.getItem(cle)); return v == null ? def : v; } catch (e) { return def; } }
+const estObjet = v => !!v && typeof v === 'object' && !Array.isArray(v);
+// Une sauvegarde abîmée ne plante pas le jeu : on repart de la valeur par défaut, et les branches de la clé du jeu sont remises d'aplomb.
+function lire(cle, def) {
+  try {
+    const v = JSON.parse(localStorage.getItem(cle));
+    if (v == null || (estObjet(def) && !estObjet(v)) || (Array.isArray(def) && !Array.isArray(v))) return def;
+    if (cle === CLE) for (const k of ['records', 'scores', 'etoiles', 'atteint', 'defis', 'profils', 'jour', 'survie']) if (k in v && !estObjet(v[k])) delete v[k];
+    if (cle === CLE) {
+      for (const k of ['etoiles', 'defis']) if (v[k]) for (const d in v[k]) if (!estObjet(v[k][d])) delete v[k][d];
+      if (v.atteint) for (const d in v.atteint) if (typeof v.atteint[d] !== 'number') delete v.atteint[d];
+      if (v.records) for (const d in v.records) if (!estObjet(v.records[d]) || typeof v.records[d].score !== 'number') delete v.records[d];
+    }
+    return v;
+  } catch (e) { return def; }
+}
 function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); return true; } catch (e) { return false; } }
 const TACTILE = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const CALME = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -477,6 +529,7 @@ const PERSOS = [];
 })();
 let invites = lire(CLE_INV, []);
 if (!Array.isArray(invites)) invites = [];
+invites = invites.filter(p => estObjet(p) && typeof p.id === 'string' && p.id && typeof p.nom === 'string' && p.nom && /^#[0-9a-f]{6}$/i.test(p.couleur || '') && !!POUVOIRS[p.pouvoir] && (p.image == null || typeof p.image === 'string'));
 const tous = () => PERSOS.concat(invites);
 const persoDe = id => tous().find(p => p.id === id);
 
@@ -683,8 +736,9 @@ const dans = (x, y) => x >= 0 && y >= 0 && x < L.W && y < L.H;
 const libre = (x, y) => dans(x, y) && L.g[y * L.W + x] === 0;
 // heros : les distances telles que le joueur les parcourt. Marcher sur une porte magique l'envoie à sa jumelle :
 // on ne « traverse » donc jamais une porte, et l'on arrive sur l'une depuis les voisines de l'autre.
+let fileBfs = null;   // la file de travail est gardée d'un parcours à l'autre (moins de mémoire jetée à chaque case)
 function bfs(src, heros) {
-  const W = L.W, n = W * L.H, d = new Int16Array(n).fill(-1), q = new Int32Array(n), g = L.g, jum = heros ? J.jumelle : null;
+  const W = L.W, n = W * L.H, d = new Int16Array(n).fill(-1), q = fileBfs && fileBfs.length >= n ? fileBfs : (fileBfs = new Int32Array(n)), g = L.g, jum = heros ? J.jumelle : null;
   let a = 0, b = 0; q[b++] = src; d[src] = 0;
   while (a < b) {
     const i0 = q[a++], nd = d[i0] + 1, i = jum && jum[i0] >= 0 ? jum[i0] : i0, x = i % W;
@@ -895,8 +949,10 @@ function faireSprites() {
   sprites.objets = faireObjets();
   if (J.meteo && (J.meteo.type === 'brouillard' || J.meteo.type === 'orage')) faireMasque(J.meteo.type);
   // les têtes : on rend les anciennes toiles avant d'en refaire (mémoire des tablettes)
-  for (const id in sprites.tetes) { const tt = sprites.tetes[id]; for (const t of [tt.choix].concat(tt.m)) { t.width = t.height = 1; } }
-  sprites.tetes = {};
+  if (sprites.tetesS !== S) {   // même taille de case : les têtes déjà faites resservent
+    for (const id in sprites.tetes) { const tt = sprites.tetes[id]; for (const t of [tt.choix].concat(tt.m)) { t.width = t.height = 1; } }
+    sprites.tetes = {}; sprites.tetesS = S;
+  }
   for (const k in degrades) delete degrades[k];
   for (const e of [J.hero].concat(J.ennemis).filter(Boolean)) teteDe(e.perso);
   // la pénombre des bords, peinte une fois en petit puis étirée à chaque image
@@ -1073,7 +1129,7 @@ function dimensionner() {
   cm.hidden = tout || vw < 520;
   zone.classList.toggle('avec-carte', !cm.hidden);
   if (!cm.hidden) { const d = Math.min(window.devicePixelRatio || 1, 2); cm.width = mini.base.width * d; cm.height = mini.base.height * d; cm.style.width = mini.base.width + 'px'; cm.style.height = mini.base.height + 'px'; }
-  cadrer(true);
+  cadrer(true); J.repeindre = true;
 }
 
 // ---------- Lieux de la tournée ----------
@@ -1266,15 +1322,15 @@ function porteLieu(i) {
     // la première commande de la ville est facile : le lieu le plus proche, et tout le temps qu'il faut
     cm.vers = cm.premiere ? autres.slice().sort((a, b) => dist(a) - dist(b))[0] : au(loin.length ? loin : autres);
     cm.max = cm.t = Math.max(cm.premiere ? 15 : 8, dist(cm.vers) / J.vHero * J.cfg.delai + J.cfg.delaiPlus); cm.etat = 'portee'; cm.prime = 0; cm.premiere = false; J.tGuideCmd = 0;
-    texte('Commande en main !', h.tx, h.ty - 0.6, '#ffd23f'); alerte('Livre vite à : ' + cm.vers.nom, 'cmd'); son('sac'); etincelles(h.tx, h.ty, '#ffb703', 12);
+    J.stats.lieux[cm.de.nom] = 1; texte('Commande en main !', h.tx, h.ty - 0.6, '#ffd23f'); alerte('Livre vite à : ' + cm.vers.nom, 'cmd'); son('sac'); etincelles(h.tx, h.ty, '#ffb703', 12);
   } else if (cm.etat === 'portee' && cm.vers.i === i) {
-    J.livreur++; J.stats.livraisons++;
+    J.livreur++; J.stats.livraisons++; J.stats.lieux[cm.vers.nom] = 1;
     // livrée encore chaude : moitié de points en plus et un coup de piment
     const chaud = cm.t > cm.max * 0.4;
     gain(Math.round(300 * Math.min(5, J.livreur) * (chaud ? 1.5 : 1) * (express() ? 2 : 1)) + (cm.prime || 0), h.tx, h.ty, '#ffd23f'); texte(chaud ? 'Livré brûlant !' : J.livreur > 1 ? 'Livré ! Série de ' + J.livreur : 'Livré !', h.tx, h.ty - 1.2, '#ffffff');
     if (chaud) h.piment = Math.max(h.piment, 3);
     // toutes les trois livraisons dans la ville : une vie, ou une petite couronne si les vies sont au complet
-    if (J.stats.livraisons % 3 === 0) { if (J.vies < J.cfg.vies) { J.vies++; texte('+1 vie', h.tx, h.ty - 1.8, '#ff8fa3'); son('vie'); } else { couronner(); J.peur = 4; } }
+    if (J.stats.livraisons % 3 === 0) { if (J.vies < J.cfg.vies) { J.vies++; texte('+1 vie', h.tx, h.ty - 1.8, '#ff8fa3'); son('vie'); } else if (J.peur > 0) J.peur = Math.max(J.peur + 3, 4); else { couronner(); J.peur = 4; } }   // une couronne déjà en cours est prolongée, pas raccourcie
     chauffer(30); if (J.jauge < 1) { J.jauge = Math.min(1, J.jauge + 0.34); if (J.jauge >= 1) son('rotPret'); }
     son('cadeau'); etincelles(h.tx, h.ty, '#ffd23f', 24); J.secousse = Math.max(J.secousse, 0.3);
     cm.etat = 'attente'; cm.t = express() ? 1.5 : 5 + Math.random() * 4; J.guideCmd = null;
@@ -1293,13 +1349,14 @@ const METEO = {
   orage: { d: 12, nom: th => th.deco === 'lave' ? 'Éruption' : th.deco === 'etoiles' ? 'Pluie de météorites' : 'Orage' },
   brouillard: { d: 11, nom: th => th.deco === 'glace' ? 'Blizzard' : th.deco === 'lave' ? 'Nuage de cendres' : th.deco === 'etoiles' ? 'Nébuleuse' : 'Brouillard' }
 };
+const COURT = { kebabs: 'Attrape-les vite', canicule: 'Méchants ralentis, sodas ×5', vent: 'File avec le vent', pluie: 'Gare aux flaques', orage: 'Évite les cercles', brouillard: 'On n\'y voit plus rien' };
 const EXPLIQUE = { kebabs: 'ramasse-les vite', canicule: 'les méchants ont chaud, les sodas valent 5 fois plus', vent: 'on file avec le vent, on rame contre lui', pluie: 'attention aux flaques', orage: 'ne reste pas sous les cercles', brouillard: 'on n\'y voit plus rien' };
 function casesPres(min, max) { const o = []; for (let i = 0; i < J.dJ.length; i++) { const v = J.dJ[i]; if (v >= min && v <= max) o.push(i); } return o; }
 function lancerMeteo(type) {
   const def = METEO[type];
   J.meteo = { type, t: def.d, max: def.d, nom: def.nom(J.theme), tic: type === 'orage' ? 2.5 : 0.6, dir: au(D4) };
   if (type === 'arcenciel') alerte('Arc-en-ciel : les plats comptent double !', 'meteo');
-  else alerte('Alerte météo sur ' + J.ville.nom + ' : ' + J.meteo.nom.toLowerCase() + ', ' + EXPLIQUE[type] + ' !', 'meteo');
+  else alerte(J.meteo.nom + ' ! ' + COURT[type], 'meteo');
   son(type === 'orage' ? 'tonnerre' : 'meteo');
   if (type === 'kebabs') { const c = melanger(casesPres(3, 16)).slice(0, 9); c.forEach((i, k) => J.cadeaux.push({ x: i % L.W, y: (i / L.W) | 0, t: 11, vol: 0.4 + k * 0.18 })); }
   if (type === 'brouillard' || type === 'orage') faireMasque(type);
@@ -1448,7 +1505,7 @@ function defisDuNiveau() {
     { txt: 'Livre 2 commandes', ok: s => s.livraisons >= 2, livr: true, direct: true },
     { txt: 'Croque 3 méchants', ok: s => s.croques >= 3, direct: true },
     { txt: 'Ne perds aucune vie', ok: s => !s.pertes },
-    { txt: 'Finis en moins de ' + t2 + ' secondes', ok: s => s.duree <= t2 },
+    { txt: 'Finis en moins de ' + t2 + ' secondes', ok: s => s.duree <= t2, chrono: t2 },
     { txt: 'Réussis un festin (8 plats d\'affilée à ×5)', ok: s => s.festins >= 1, direct: true },
     { txt: 'Assomme 3 méchants avec ton rot', ok: s => s.assommes >= 3, direct: true },
     { txt: 'Frôle 3 méchants sans te faire prendre', ok: s => s.oufs >= 3, direct: true }
@@ -1456,7 +1513,7 @@ function defisDuNiveau() {
   const n = J.niveau - 1; let a = pool[n % 7], b = pool[(n + 3) % 7];
   if (J.niveau === 1) { a = { txt: 'Livre 1 commande', ok: s => s.livraisons >= 1, livr: true, direct: true }; b = { txt: 'Croque 1 méchant', ok: s => s.croques >= 1, direct: true }; }
   if (J.lieux.length < 2) { if (a.livr) a = pool[2]; if (b.livr) b = pool[1]; }
-  if (J.ennemis.some(e => e.chef)) b = { txt: 'Bats le chef des méchants (croque-le 3 fois)', ok: s => s.boss >= 1, direct: true };
+  { const ch = J.ennemis.find(e => e.chef); if (ch) b = { txt: 'Bats le chef des méchants (croque-le ' + ch.chef.max + ' fois)', ok: s => s.boss >= 1 }; }
   return [a, b];
 }
 function noterEtoiles() {
@@ -1487,6 +1544,33 @@ function alerte(txt, cls) {
   clearTimeout(tAlerte); tAlerte = setTimeout(() => { a.hidden = true; }, 3400);
 }
 
+// ---------- Version 7 : missions du jour, carnet de tournée ----------
+// Une liste de scores lue dans la sauvegarde : toujours un tableau d'objets qui portent un score.
+const listeDe = v => Array.isArray(v) ? v.filter(s => estObjet(s) && typeof s.score === 'number') : [];
+function cleDe(d) { return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+function veilleDe(cle) { return cleDe(new Date(+cle.slice(0, 4), +cle.slice(5, 7) - 1, +cle.slice(8, 10) - 1)); }
+// Trois missions par jour, les mêmes pour toute la famille, comptées sur toutes les parties de la journée (tous les jeux).
+const MISSIONS = [
+  { k: 'plats', n: 300, txt: 'Mange 300 plats' }, { k: 'croques', n: 5, txt: 'Croque 5 méchants' }, { k: 'livraisons', n: 4, txt: 'Livre 4 commandes' },
+  { k: 'assommes', n: 6, txt: 'Assomme 6 méchants avec ton rot' }, { k: 'festins', n: 2, txt: 'Réussis 2 festins' }, { k: 'villes', n: 2, txt: 'Finis 2 villes' },
+  { k: 'objets', n: 4, txt: 'Ramasse 4 objets' }, { k: 'oufs', n: 5, txt: 'Frôle 5 méchants sans te faire prendre' }
+];
+function missionsDuJour(cle) {
+  let h = 5381; for (let i = 0; i < cle.length; i++) h = Math.imul(h, 33) ^ cle.charCodeAt(i);
+  const R = rng(h >>> 0), l = MISSIONS.slice(), o = []; R();
+  for (let k = 0; k < 3; k++) o.push(l.splice((R() * l.length) | 0, 1)[0]);
+  return o;
+}
+// Le suivi des missions d'un profil : remis à zéro quand la date change.
+function suiviMissions(p) {
+  const cle = cleDe(new Date());
+  if (!estObjet(p.miss) || p.miss.date !== cle || !estObjet(p.miss.v) || !estObjet(p.miss.fait)) p.miss = { date: cle, v: {}, fait: {} };
+  return p.miss;
+}
+// Le carnet de tournée : un tampon par lieu où l'on a pris ou livré une commande.
+const TOUS_LIEUX = [];
+for (const v of VILLES) for (const l of (LIEUX[v.nom] || [])) TOUS_LIEUX.push({ ville: v.nom, nom: l[0], type: l[1] });
+
 // ---------- Version 6 : profils, pièces, boutique, trophées ----------
 // Chaque personnage a son profil, gardé dans le navigateur : pièces, expérience, achats, tenue, trophées et cumuls.
 const PIECE = '<svg class="piece" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc83d" stroke="#b98a12" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#b98a12" stroke-width="1.4"/><path d="M12 8.4v7.2" stroke="#b98a12" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1494,24 +1578,25 @@ const p2 = n => (n < 10 ? '0' : '') + n;
 const dureeTxt = s => { s = Math.round(s || 0); return s >= 60 ? Math.floor(s / 60) + ' min ' + p2(s % 60) : s + ' s'; };
 function profilDans(m, pid) {
   m.profils = m.profils || {};
-  const p = m.profils[pid] = m.profils[pid] || {};
-  p.xp = p.xp || 0; p.pieces = p.pieces || 0; p.ach = p.ach || {}; p.poss = p.poss || {}; p.succes = p.succes || {}; p.cumul = p.cumul || {};
+  const p = m.profils[pid] = estObjet(m.profils[pid]) ? m.profils[pid] : {};
+  p.xp = Math.max(0, +p.xp || 0); p.pieces = Math.max(0, Math.round(+p.pieces || 0));
+  for (const k of ['ach', 'poss', 'succes', 'cumul']) if (!estObjet(p[k])) p[k] = {};
   return p;
 }
 function profil(pid) { return profilDans(lire(CLE, {}) || {}, pid || J.heroId || '?'); }
-const xpNiveau = n => 60 * n * (n - 1) / 2;   // expérience cumulée pour atteindre le niveau n
+const xpNiveau = n => 45 * n * (n - 1) / 2;   // expérience cumulée pour atteindre le niveau n
 function niveauDe(xp) { let n = 1; while (n < 99 && xp >= xpNiveau(n + 1)) n++; return n; }
 const RANGS = [[1, 'Commis'], [3, 'Livreur'], [5, 'Cuistot'], [8, 'Chef de partie'], [12, 'Chef'], [16, 'Grand chef'], [20, 'Chef étoilé'], [30, 'Légende de Drancy']];
 function rangDe(n) { let r = RANGS[0][1]; for (const k of RANGS) if (n >= k[0]) r = k[1]; return r; }
 // Les atouts de la boutique : des améliorations gardées pour toujours (elles ne comptent pas en tournoi).
 const ATOUTS = {
-  baskets: { nom: 'Baskets', desc: 'Tu cours plus vite.', prix: [150, 400, 900], effet: ['+2 % de vitesse', '+4 % de vitesse', '+6 % de vitesse'] },
+  baskets: { nom: 'Baskets', desc: 'Tu cours plus vite que les méchants.', prix: [120, 300, 600], effet: ['+3 % de vitesse', '+6 % de vitesse', '+9 % de vitesse'] },
   estomac: { nom: 'Gros estomac', desc: 'La jauge du rot se remplit plus vite.', prix: [120, 350, 800], effet: ['+12 %', '+24 %', '+36 %'] },
   sceptre: { nom: 'Couronne en or', desc: 'La couronne dure plus longtemps.', prix: [150, 400, 900], effet: ['+1 seconde', '+2 secondes', '+3 secondes'] },
   glaciere: { nom: 'Sac isotherme', desc: 'Les commandes refroidissent moins vite.', prix: [100, 300, 700], effet: ['+15 % de temps', '+30 % de temps', '+45 % de temps'] },
-  tirelire: { nom: 'Tirelire', desc: 'Chaque ville rapporte plus de pièces.', prix: [200, 500, 1000], effet: ['+10 % de pièces', '+20 % de pièces', '+30 % de pièces'] },
-  bouclier: { nom: 'Bouclier de départ', desc: 'Un bouclier au début de chaque ville.', prix: [700], effet: ['un bouclier par ville'] },
-  coeur: { nom: 'Cœur en plus', desc: 'Une vie de plus à chaque partie.', prix: [1200], effet: ['+1 vie'] }
+  tirelire: { nom: 'Tirelire', desc: 'Chaque ville rapporte plus de pièces.', prix: [120, 280, 500], effet: ['+15 % de pièces', '+30 % de pièces', '+50 % de pièces'] },
+  bouclier: { nom: 'Bouclier de départ', desc: 'Un bouclier au début de chaque ville.', prix: [900], effet: ['un bouclier par ville'] },
+  coeur: { nom: 'Cœur en plus', desc: 'Une vie de plus à chaque partie.', prix: [800], effet: ['+1 vie'] }
 };
 const ICO_ATOUT = {
   baskets: '<svg viewBox="0 0 48 48"><path d="M6 30c0-6 3-9 6-12l6 5 5-7 7 9c5 1 12 3 12 9v3H6z" fill="#ff6b5e" stroke="#15302a" stroke-width="2.4" stroke-linejoin="round"/><path d="M6 34h36v4H6z" fill="#fff8e6" stroke="#15302a" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 24l4 3M24 20l4 4" stroke="#fff8e6" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -1524,13 +1609,13 @@ const ICO_ATOUT = {
 };
 // Les tenues : un chapeau sur la tête du héros, une traînée derrière lui. « niveau » : offert en atteignant ce niveau.
 const CHAPEAUX = {
-  toque: { nom: 'Toque de chef', prix: 100 }, casquette: { nom: 'Casquette', prix: 150 }, chat: { nom: 'Oreilles de chat', prix: 200 },
+  bonnet: { nom: 'Bonnet à pompon', prix: 60 }, toque: { nom: 'Toque de chef', prix: 100 }, casquette: { nom: 'Casquette', prix: 150 }, chat: { nom: 'Oreilles de chat', prix: 200 },
   cowboy: { nom: 'Chapeau de cow-boy', prix: 300 }, sorcier: { nom: 'Chapeau de magicien', prix: 300 }, helice: { nom: 'Casquette à hélice', prix: 400 },
-  licorne: { nom: 'Corne de licorne', prix: 500 }, astronaute: { nom: 'Casque d\'astronaute', prix: 600 }, roi: { nom: 'Couronne du roi', niveau: 10 }
+  licorne: { nom: 'Corne de licorne', prix: 500 }, astronaute: { nom: 'Casque d\'astronaute', prix: 600 }, roi: { nom: 'Couronne du roi', niveau: 10 }, hautdeforme: { nom: 'Haut-de-forme', niveau: 15 }
 };
 const TRAINEES = {
   etoiles: { nom: 'Étoiles', prix: 150 }, coeurs: { nom: 'Cœurs', prix: 200 }, bulles: { nom: 'Bulles', prix: 200 },
-  flammes: { nom: 'Flammes', prix: 350 }, arcenciel: { nom: 'Arc-en-ciel', prix: 500 }, eclairs: { nom: 'Éclairs', niveau: 6 }
+  flammes: { nom: 'Flammes', prix: 350 }, arcenciel: { nom: 'Arc-en-ciel', prix: 500 }, eclairs: { nom: 'Éclairs', niveau: 6 }, pieces: { nom: 'Pluie de pièces', niveau: 20 }
 };
 // Les trophées. k : le cumul à atteindre (n) ; sans k : un exploit réussi dans une ville.
 const SUCCES = [
@@ -1556,30 +1641,35 @@ const SUCCES = [
   { id: 'ouf1', nom: 'Casse-cou', desc: 'Frôle 25 méchants sans te faire prendre', k: 'oufs', n: 25, prix: 60 },
   { id: 'chef1', nom: 'Tombeur de chef', desc: 'Bats le chef des méchants', k: 'boss', n: 1, prix: 100 },
   { id: 'chef2', nom: 'Plus fort que les chefs', desc: 'Bats 5 chefs des méchants', k: 'boss', n: 5, prix: 250 },
-  { id: 'tram1', nom: 'Chef de gare', desc: 'Fais renverser 20 méchants par le tramway', k: 'tram', n: 20, prix: 60 },
+  { id: 'tram1', nom: 'Chef de gare', desc: 'Fais renverser 10 méchants par le tramway', k: 'tram', n: 10, prix: 60 },
   { id: 'objet1', nom: 'Collectionneur', desc: 'Ramasse 30 objets', k: 'objets', n: 30, prix: 60 },
   { id: 'jour1', nom: 'Défi relevé', desc: 'Réussis un défi du jour', k: 'jours', n: 1, prix: 30 },
   { id: 'jour2', nom: 'Une semaine de défis', desc: 'Réussis 7 défis du jour', k: 'jours', n: 7, prix: 150 },
   { id: 'surv1', nom: 'Dur à cuire', desc: 'Tiens 2 minutes en survie', k: 'survie', n: 120, prix: 80, temps: true },
   { id: 'surv2', nom: 'Increvable', desc: 'Tiens 5 minutes en survie', k: 'survie', n: 300, prix: 250, temps: true },
-  { id: 'tournoi1', nom: 'Champion de la famille', desc: 'Gagne un tournoi', k: 'tournois', n: 1, prix: 80 },
+  { id: 'tournoi1', nom: 'Champion de la famille', desc: 'Gagne un tournoi', k: 'tournois', n: 1, prix: 40 },
   { id: 'intouchable', nom: 'Intouchable', desc: 'Finis une ville sans perdre de vie, en normal ou en difficile', prix: 60 },
-  { id: 'eclair', nom: 'Éclair', desc: 'Finis une ville en moins de 90 secondes, en normal ou en difficile', prix: 60 },
+  { id: 'eclair', nom: 'Éclair', desc: 'Finis une ville en moins de 1 minute 50, en normal ou en difficile', prix: 60 },
   { id: 'triple', nom: 'Triple BURP', desc: 'Assomme 3 méchants d\'un seul rot', prix: 50 },
   { id: 'combo4', nom: 'Grand ménage', desc: 'Croque 4 méchants sous une seule couronne', prix: 80 },
-  { id: 'paris', nom: 'Paris est à moi', desc: 'Finis la ville de Paris', prix: 200 }
+  { id: 'paris', nom: 'Paris est à moi', desc: 'Finis la ville de Paris', prix: 200 },
+  { id: 'carnet1', nom: 'Habitué du quartier', desc: 'Récolte 10 tampons dans ton carnet de tournée', k: 'tampons', n: 10, prix: 60 },
+  { id: 'carnet2', nom: 'Guide du 93', desc: 'Récolte 25 tampons dans ton carnet de tournée', k: 'tampons', n: 25, prix: 150 },
+  { id: 'carnet3', nom: 'Carnet complet', desc: 'Récolte tous les tampons du carnet de tournée', k: 'tampons', n: TOUS_LIEUX.length, prix: 300 },
+  { id: 'mission1', nom: 'Bon élève', desc: 'Fais les trois missions du jour', k: 'missions', n: 1, prix: 40 },
+  { id: 'mission2', nom: 'Jamais fatigué', desc: 'Fais les trois missions du jour, sept jours', k: 'missions', n: 7, prix: 150 }
 ];
 function exploit(id) { if (J.exploits && J.exploits.indexOf(id) < 0) J.exploits.push(id); }
 
 // ---------- Le défi du jour ----------
 // La date du jour donne la ville, le labyrinthe et la règle : les mêmes pour toute la famille.
-function cleJour(decal) { const d = new Date(); d.setDate(d.getDate() + (decal || 0)); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function cleJour(decal) { const d = new Date(); d.setDate(d.getDate() + (decal || 0)); return cleDe(d); }
 const REGLES_JOUR = [
   { id: 'couronnes', nom: 'Pluie de couronnes', desc: 'Quatre couronnes de plus dans la ville.' },
   { id: 'presses', nom: 'Méchants pressés', desc: 'Les méchants courent plus vite, mais chaque plat vaut double.' },
   { id: 'tempete', nom: 'Météo folle', desc: 'Les alertes météo s\'enchaînent sans arrêt.' },
   { id: 'express', nom: 'Livraison express', desc: 'Les commandes s\'enchaînent et rapportent le double.' },
-  { id: 'chef', nom: 'Le chef est de sortie', desc: 'Le chef des méchants t\'attend : croque-le trois fois.' },
+  { id: 'chef', nom: 'Le chef est de sortie', desc: 'Mange tout. En prime, bats le chef des méchants : 3 000 points.' },
   { id: 'fusee', nom: 'Tout le monde court', desc: 'Toi et les méchants allez plus vite que d\'habitude.' },
   { id: 'objets', nom: 'Jour de marché', desc: 'Des objets apparaissent sans arrêt.' }
 ];
@@ -1599,42 +1689,74 @@ function verser(gagne) {
   if (J.verse || !J.hero) return J.bilan || null;
   J.verse = true;
   const m = lire(CLE, {}) || {}, pid = J.hero.perso.id, qui = J.hero.perso.nom, p = profilDans(m, pid), st = J.stats, c = p.cumul, avantN = niveauDe(p.xp);
-  const plus = (k, v) => { if (v > 0) c[k] = (c[k] || 0) + v; };
+  const plus = (k, v) => { if (v > 0) c[k] = (+c[k] || 0) + v; };
   ['plats', 'croques', 'livraisons', 'assommes', 'festins', 'oufs', 'boss', 'tram', 'objets'].forEach(k => plus(k, st[k]));
   plus('temps', Math.round(J.tVille || 0));
-  const neuves = gagne && J.mode === 'tournee' ? Math.max(0, (J.etoilesTot || 0) - (J.etoilesAvant || 0)) : 0;
+  // les étoiles se comptent par enfant : la carte de la tournée reste commune à la famille, mais chacun gagne les siennes
+  let neuves = 0;
+  if (gagne && J.mode === 'tournee') {
+    if (!estObjet(p.vues)) p.vues = {};
+    const cv = J.diff + '/' + J.niveau, av = Array.isArray(p.vues[cv]) ? p.vues[cv] : [false, false, false], faits = [true].concat(J.defisOk || [false, false]), ap = faits.map((ok, i) => !!ok || !!av[i]);
+    neuves = ap.filter((ok, i) => ok && !av[i]).length; p.vues[cv] = ap;
+  }
   if (gagne) { plus('villes', 1); plus('etoiles', neuves); }
-  c.record = Math.max(c.record || 0, J.score);
-  let pieces = Math.round(Math.max(0, J.score - (J.scoreEntree || 0)) / 100) + (J.bourse || 0) + (gagne ? 10 + 15 * neuves : 0);
-  pieces = Math.round(pieces * (1 + 0.1 * ((J.atouts && J.atouts.tirelire) || 0)));
+  c.record = Math.max(+c.record || 0, J.score);
+  // une pièce pour 100 points jusqu'à 10 000 points dans la ville, puis une pour 400 : les très gros scores ne vident pas la boutique en trois parties
+  const pts = Math.max(0, J.score - (J.scoreEntree || 0));
+  let base = Math.round(Math.min(pts, 10000) / 100 + Math.max(0, pts - 10000) / 400);
+  // en survie, le score s'envole avec les vagues : les pièces suivent le temps tenu (40 par minute au plus), pas le score
+  if (J.mode === 'survie') base = Math.min(base, Math.round(40 * (J.tVille || 0) / 60));
+  let pieces = base + (J.bourse || 0) + (gagne ? 10 + 15 * neuves : 0);
+  pieces = Math.round(pieces * (1 + [0, 0.15, 0.3, 0.5][Math.min(3, (J.atouts && J.atouts.tirelire) || 0)]));
   const lignes = [];
   if (J.mode === 'jour') {
-    const cle = cleJour(0);
-    if (!m.jour || m.jour.date !== cle) m.jour = { date: cle, scores: [] };
-    const ex = m.jour.scores.find(s => s.pid === pid);
-    if (!ex) m.jour.scores.push({ pid, qui, score: J.score, diff: J.diff, ok: !!gagne });
-    else { if (J.score > ex.score) { ex.score = J.score; ex.diff = J.diff; } ex.ok = ex.ok || !!gagne; }
-    m.jour.scores.sort((a, b) => b.score - a.score);
-    if (gagne && p.jour !== cle) {
-      p.serie = (p.jour === cleJour(-1) ? (p.serie || 0) : 0) + 1; p.jour = cle; plus('jours', 1);
+    // le défi garde la date de son départ : passer minuit en pleine partie ne mélange pas deux journées
+    const cle = J.jourCle || cleDe(new Date()), perime = estObjet(m.jour) && typeof m.jour.date === 'string' && m.jour.date > cle;
+    if (!perime && (J.score > 0 || gagne)) {
+      if (!estObjet(m.jour) || m.jour.date !== cle || !estObjet(m.jour.scores)) m.jour = { date: cle, scores: {} };
+      const sc = m.jour.scores[J.diff] = listeDe(m.jour.scores[J.diff]), ex = sc.find(s => s.pid === pid);
+      if (!ex) sc.push({ pid, qui, score: J.score, ok: !!gagne }); else { ex.score = Math.max(ex.score, J.score); ex.ok = ex.ok || !!gagne; }
+      sc.sort((a, b) => b.score - a.score);
+    }
+    if (gagne && p.jour !== cle && !(typeof p.jour === 'string' && p.jour > cle)) {
+      p.serie = (p.jour === veilleDe(cle) ? (+p.serie || 0) : 0) + 1; p.jour = cle; plus('jours', 1);
       const pr = 40 + 10 * Math.min(6, p.serie - 1); pieces += pr;
       lignes.push('Défi du jour réussi : +' + pr + ' pièces' + (p.serie > 1 ? ' (' + p.serie + ' jours de suite)' : ''));
     }
   }
   if (J.mode === 'survie') {
-    const d = Math.round(J.tVille || 0); c.survie = Math.max(c.survie || 0, d);
-    m.survie = m.survie || {};
-    const l = (m.survie[J.diff] || []).concat([{ id: J.partieId, pid, qui, score: J.score, duree: d, vague: J.vague }]);
-    l.sort((a, b) => b.duree - a.duree || b.score - a.score); m.survie[J.diff] = l.slice(0, 5);
+    const d = Math.round(J.tVille || 0); if (st.plats >= 40) c.survie = Math.max(+c.survie || 0, d);   // les trophées de survie demandent d'avoir joué, pas d'attendre sans bouger
+    if (d >= 5) {   // une partie quittée aussitôt lancée n'entre pas au classement
+      if (!estObjet(m.survie)) m.survie = {};
+      const l = listeDe(m.survie[J.diff]).concat([{ id: J.partieId, pid, qui, score: J.score, duree: d, vague: J.vague }]);
+      l.sort((a, b) => (b.duree || 0) - (a.duree || 0) || b.score - a.score); m.survie[J.diff] = l.slice(0, 5);
+    }
   }
+  // les missions du jour : trois petits buts communs à la famille, comptés sur toutes les parties de la journée
+  {
+    const ms = suiviMissions(p), jour = missionsDuJour(ms.date);
+    for (const q of jour) {
+      const v = q.k === 'villes' ? (gagne ? 1 : 0) : (st[q.k] || 0); if (v > 0) ms.v[q.k] = (+ms.v[q.k] || 0) + v;
+      if (!ms.fait[q.k] && (ms.v[q.k] || 0) >= q.n) { ms.fait[q.k] = 1; pieces += 30; lignes.push('Mission du jour réussie : ' + q.txt.charAt(0).toLowerCase() + q.txt.slice(1) + ' (+30 pièces)'); }
+    }
+    if (!ms.tout && jour.every(q => ms.fait[q.k])) { ms.tout = 1; pieces += 50; plus('missions', 1); lignes.push('Les trois missions du jour sont faites : +50 pièces'); }
+  }
+  // le carnet de tournée : un tampon par lieu où l'on a pris ou livré une commande
+  if (!estObjet(p.carnet)) p.carnet = {};
+  for (const nom in st.lieux || {}) if (!p.carnet[nom] && TOUS_LIEUX.some(l => l.nom === nom)) { p.carnet[nom] = 1; lignes.push('Nouveau tampon dans ton carnet : ' + nom); }
+  c.tampons = Object.keys(p.carnet).length;
+  // le rival : celui qui t'attrape le plus souvent ; le croquer efface une de ses prises
+  if (!estObjet(p.pris)) p.pris = {};
+  for (const id in st.pris || {}) p.pris[id] = (+p.pris[id] || 0) + st.pris[id];
+  for (const id in st.rev || {}) p.pris[id] = Math.max(0, (+p.pris[id] || 0) - st.rev[id]);
   const nouveaux = [], donner = s => { if (s && !p.succes[s.id]) { p.succes[s.id] = 1; nouveaux.push(s); pieces += s.prix; } };
-  for (const s of SUCCES) if (s.k && (c[s.k] || 0) >= s.n) donner(s);
+  for (const s of SUCCES) if (s.k && (+c[s.k] || 0) >= s.n) donner(s);
   for (const id of J.exploits || []) donner(SUCCES.find(q => q.id === id));
   p.xp += pieces;
   const apresN = niveauDe(p.xp), prime = 40 * (apresN - avantN);
   p.pieces += pieces + prime; plus('pieces', pieces + prime);
-  ecrire(CLE, m);
-  return J.bilan = { pieces, prime, nouveaux, avantN, apresN, xp: p.xp, bourse: p.pieces, lignes };
+  const garde = ecrire(CLE, m);
+  return J.bilan = { pieces, prime, nouveaux, avantN, apresN, xp: p.xp, bourse: p.pieces, lignes, garde };
 }
 // Ce que le bilan montre en fin de ville : les pièces, la barre du niveau, les trophées.
 function bilanHtml(b) {
@@ -1648,6 +1770,7 @@ function bilanHtml(b) {
   }
   for (const l of b.lignes) h += '<p class="plus">' + echapper(l) + '</p>';
   for (const s of b.nouveaux) h += '<p class="plus">Trophée : ' + echapper(s.nom) + ' (+' + s.prix + ' pièces)</p>';
+  if (b.garde === false) h += '<p class="plus souci">La tablette n\'a plus de place : ces pièces n\'ont pas pu être gardées.</p>';
   return h + '</div>';
 }
 
@@ -1696,6 +1819,14 @@ function dessinChapeau(k, id, R, t) {
     k.strokeStyle = 'rgba(255,255,255,.85)'; k.lineWidth = R * 0.07; k.beginPath(); k.arc(0, 0, R * 1.0, Math.PI * 1.1, Math.PI * 1.4); k.stroke();
     k.strokeStyle = '#f2f6fa'; k.lineWidth = R * 0.06; k.beginPath(); k.moveTo(R * 0.74, -R * 0.98); k.lineTo(R * 0.94, -R * 1.4); k.stroke();
     k.fillStyle = '#ff4d6d'; disque(k, R * 0.94, -R * 1.42, R * 0.1);
+  } else if (id === 'bonnet') {
+    dome('#12b8a6', 0.78);
+    k.fillStyle = '#ffffff'; rr(k, -R * 0.8, -R * 0.96, R * 1.6, R * 0.26, R * 0.1); k.fill(); k.stroke();
+    k.beginPath(); k.arc(0, -R * 1.42, R * 0.18, 0, TAU); k.fill(); k.stroke();
+  } else if (id === 'hautdeforme') {
+    k.fillStyle = '#23232b'; k.beginPath(); k.ellipse(0, -R * 0.88, R * 0.98, R * 0.17, 0, 0, TAU); k.fill(); k.stroke();
+    rr(k, -R * 0.54, -R * 1.8, R * 1.08, R * 0.92, R * 0.06); k.fill(); k.stroke();
+    k.fillStyle = '#e5383b'; k.fillRect(-R * 0.54, -R * 1.1, R * 1.08, R * 0.14);
   } else if (id === 'roi') {
     dessinCouronne(k, 0, -R * 1.14, R * 0.66);
     k.fillStyle = '#9b5cf0'; disque(k, 0, -R * 1.14, R * 0.11);
@@ -1788,7 +1919,7 @@ function choisirBonus() {
 function prendreBonus() {
   const h = J.hero, b = J.bonus.type, x = h.tx, y = h.ty; let col = '#ff8fa3';
   J.stats.objets++;
-  if (b === 'coeur') { J.vies = Math.min(J.cfg.vies + 1, J.vies + 1); texte('+1 vie', x, y, '#ff8fa3'); son('vie'); }
+  if (b === 'coeur') { if (J.vies < viesMax()) { J.vies++; texte('+1 vie', x, y, '#ff8fa3'); son('vie'); } else { gain(300, x, y, '#ffd23f'); son('cadeau'); } }
   else if (b === 'piment') { h.piment = 6; h.ralenti = 0; texte('Piment ! Ça pique !', x, y, '#ff7a3d'); son('piment'); }
   else if (b === 'aimant') { h.aimant = 8; texte('Aimant à plats !', x, y, '#ff8fd0'); son('aimant'); col = '#ff8fd0'; }
   else if (b === 'bouclier') { h.bouclier = true; texte('Bouclier !', x, y, '#9fd0ff'); son('bouclier'); col = '#7db8ff'; }
@@ -1806,8 +1937,9 @@ function prendreBonus() {
 // L'aimant avale les plats à deux cases à la ronde, même derrière un mur.
 function aimanter(dt) {
   const h = J.hero, hx = posX(h), hy = posY(h); h.aimant -= dt;
+  const cx = Math.round(hx), cy = Math.round(hy);
   for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) {
-    const x = h.tx + a, y = h.ty + b; if (!dans(x, y)) continue;
+    const x = cx + a, y = cy + b; if (!dans(x, y)) continue;
     const i = idx(x, y); if (J.items[i] !== 1 || Math.hypot(x - hx, y - hy) > 2.3) continue;
     if (!CALME) particules.push({ type: 'eclat', x, y, vx: (hx - x) * 4, vy: (hy - y) * 4, vie: 0.22, max: 0.22, col: '#ff8fd0', taille: 0.16 });
     manger(i, x, y);
@@ -1823,6 +1955,7 @@ function tracer(h, dt) {
   else if (tr === 'bulles') particules.push({ type: 'bulle', x, y, vx: vx * 0.5, vy: -0.9, vie: 0.8, max: 0.8, col: 'rgba(200,238,255,.95)', taille: 0.13 });
   else if (tr === 'flammes') particules.push({ type: 'feu', x, y, vx, vy, vie: 0.5, max: 0.5, col: '#ffb703', taille: 0.3 });
   else if (tr === 'arcenciel') { J.arc = ((J.arc || 0) + 1) % ARC.length; particules.push({ type: 'eclat', x, y, vx, vy, vie: 0.7, max: 0.7, col: ARC[J.arc], taille: 0.2 }); }
+  else if (tr === 'pieces') particules.push({ type: 'miette', x, y, vx, vy: vy + 0.6, vie: 0.6, max: 0.6, col: '#ffc83d', taille: 0.11 });
   else if (tr === 'eclairs') particules.push({ type: 'zig', x, y, vx, vy, vie: 0.32, max: 0.32, col: '#fff38a', taille: 0.26 });
 }
 
@@ -1851,7 +1984,7 @@ function majTram(dt) {
     if (Math.abs(posY(J.hero) - tr.y) < 0.6) texte('Sors des rails !', posX(J.hero), posY(J.hero) - 1.5, '#ff8fa3');
   } else if (tr.etat === 'annonce') {
     tr.bip -= dt; if (tr.bip <= 0) { tr.bip = 0.5; son('tram'); }
-    if (tr.t <= 0) { tr.etat = 'passe'; tr.x = tr.dir > 0 ? -TRAM_LONG - 1 : L.W + 1; tr.v = J.vHero * (J.diff === 'mini' ? 1.5 : J.diff === 'facile' ? 1.8 : 2.2); }
+    if (tr.t <= 0) { tr.etat = 'passe'; tr.x = tr.dir > 0 ? -TRAM_LONG - 1 : L.W + 1; tr.v = J.vBase * (J.diff === 'mini' ? 1.5 : J.diff === 'facile' ? 1.8 : 2.2); }
   } else {
     tr.x += tr.dir * tr.v * dt;
     const sur = e => Math.abs(posY(e) - tr.y) < 0.6 && posX(e) > tr.x - 0.6 && posX(e) < tr.x + TRAM_LONG - 0.4;
@@ -1862,7 +1995,7 @@ function majTram(dt) {
     }
     const h = J.hero;
     if (J.etat === 'jeu' && h.invul <= 0 && sur(h)) {
-      if (h.bouclier || J.diff === 'normal' || J.diff === 'difficile') toucher('le tramway ' + tr.ligne);
+      if (J.diff === 'normal' || J.diff === 'difficile') toucher('le tramway ' + tr.ligne);
       else { h.gele = 0.8; h.invul = 1.8; J.fievre = 0; J.festin = null; texte('Ding ! Gare au tramway !', posX(h), posY(h) - 0.8, '#ffffff'); son('ploc'); J.secousse = Math.max(J.secousse, 0.5); }   // pour les petits, il bouscule sans prendre de vie
     }
     if (tr.dir > 0 ? tr.x > L.W + 1 : tr.x < -TRAM_LONG - 1) { tr.etat = 'attente'; tr.t = 20 + Math.random() * 12; }
@@ -1922,10 +2055,12 @@ function refournir() {
   const h = J.hero; gain(300, posX(h), posY(h) - 0.6, '#ffd23f'); alerte('Nouvelle fournée ! Les plats sont revenus', 'cmd'); son('cadeau');
 }
 function majSurvie(dt) {
+  // les médailles : on finit toujours par perdre, alors chaque palier franchi se fête (un instant après l'annonce de la vague, pour ne pas la couvrir)
+  for (const q of [[60, 10, 'de bronze : 1 minute'], [120, 20, 'd\'argent : 2 minutes'], [180, 35, 'd\'or : 3 minutes'], [300, 50, 'de diamant : 5 minutes']]) if (J.tVille >= q[0] + 3.6 && !(J.medailles >= q[0])) { J.medailles = q[0]; J.bourse += q[1]; alerte('Médaille ' + q[2] + ' ! +' + q[1] + ' pièces', 'defi'); son('etoile'); etincelles(posX(J.hero), posY(J.hero), '#ffd23f', 24); }
   J.tVague -= dt;
   if (J.tVague <= 0) {
-    J.tVague = 30; J.vague++; J.coeurDonne = false;
-    J.cfg.vEnn = Math.min(DIFFS[J.diff].vEnn + 0.2, J.cfg.vEnn + 0.012);
+    J.tVague = J.diff === 'mini' ? 40 : 30; J.vague++; J.coeurDonne = false;
+    { const plafond = DIFFS[J.diff].vEnn + (J.diff === 'mini' ? 0.1 : 0.2); if (J.cfg.vEnn >= plafond - 0.001) J.cfg.cdMul = Math.max(0.45, J.cfg.cdMul * 0.93); J.cfg.vEnn = Math.min(plafond, J.cfg.vEnn + 0.012); }
     let txt = 'Vague ' + J.vague + ' !';
     const pris = J.ennemis.map(e => e.perso.id), dispo = tous().filter(p => p.id !== J.heroId && pris.indexOf(p.id) < 0);
     if (dispo.length && J.ennemis.length < DIFFS[J.diff].maxEnn + 2) {
@@ -1934,7 +2069,7 @@ function majSurvie(dt) {
     } else txt += ' Les méchants accélèrent';
     const cand = []; for (let i = 0; i < J.items.length; i++) if (J.items[i] === 1 && J.dJ[i] > 6) cand.push(i);
     if (cand.length) { const i = au(cand); J.items[i] = 2; J.restants--; J.total--; }
-    const h = J.hero; gain(200 * J.vague, posX(h), posY(h) - 0.6, '#ffd23f'); alerte(txt, 'pointe'); son('sirene'); majHud(true);
+    const h = J.hero; gain(100 * J.vague, posX(h), posY(h) - 0.6, '#ffd23f'); alerte(txt, 'pointe'); son('sirene'); majHud(true);
   }
   if (J.restants <= Math.max(6, J.total * 0.2)) refournir();
 }
@@ -1950,20 +2085,24 @@ function creerEnnemi(p, i) {
 const posX = e => e.tx + e.dx * e.p + (e.offx || 0);
 const posY = e => e.ty + e.dy * e.p + (e.offy || 0);
 
+// Le palier de force du défi du jour et de la survie ne dépend pas de la ville tirée : il suit la difficulté choisie.
+const PALIER = { jour: { mini: 1, facile: 2, normal: 3, difficile: 5 }, survie: { mini: 1, facile: 1, normal: 2, difficile: 3 } };
 const viesMax = () => DIFFS[J.diff].vies + (J.atouts && J.atouts.coeur ? 1 : 0);
 function nouvellePartie(depuis) {
   // les atouts de la boutique suivent le joueur, sauf en tournoi ; la tenue le suit partout
   const pr = profil(J.heroId);
   J.atouts = J.mode === 'tournoi' ? {} : Object.assign({}, pr.ach); J.tenue = { chapeau: pr.chapeau || null, traine: pr.traine || null };
   J.regle = null; J.graine = 0;
-  if (J.mode === 'jour') { const dj = defiJour(); depuis = dj.niveau; J.regle = dj.regle; J.graine = dj.graine; }
+  if (J.mode === 'jour') { const dj = defiJour(); depuis = dj.niveau; J.regle = dj.regle; J.graine = dj.graine; J.jourCle = dj.cle; }
   else if (J.mode === 'tournoi' && J.tournoi) J.graine = J.tournoi.graine;
   J.niveau = depuis || J.depart || 1; J.score = 0; J.vies = viesMax(); J.debut = J.niveau; J.ordre = null; J.jauge = 0.5; J.livreur = 0; J.partieId = Date.now();
   preparerNiveau();
 }
 function preparerNiveau() {
-  const d = DIFFS[J.diff], n = J.niveau;
-  J.scoreEntree = J.score; J.viesEntree = J.vies; J.verse = false; J.bilan = null; J.exploits = []; J.bourse = 0; J.x2 = 0; J.vague = 1; J.tVague = 30;
+  // n : le palier de force. Dans la tournée et en tournoi, c'est le numéro de la ville ; le défi du jour et la survie ont le leur.
+  const d = DIFFS[J.diff], n = PALIER[J.mode] ? PALIER[J.mode][J.diff] : J.niveau;
+  J.scoreEntree = J.score; J.viesEntree = J.vies; J.verse = false; J.bilan = null; J.exploits = []; J.bourse = 0; J.x2 = 0; J.vague = 1; J.tVague = J.diff === 'mini' ? 40 : 30; J.medailles = 0; J.tImmobile = 0;
+  if (J.mode === 'tournee') J.regle = J.niveau > VILLES.length ? REGLES_JOUR[(J.niveau * 5 + 2) % REGLES_JOUR.length] : null;
   const at = J.atouts || {}, rg = J.regle ? J.regle.id : '', fr = 1 + 0.15 * (at.glaciere || 0);
   J.cfg = {
     vEnn: Math.min(d.vEnn + 0.14, d.vEnn + 0.02 * (n - 1)), couronne: Math.max(d.couronne * 0.6, d.couronne - 0.35 * (n - 1)) + (at.sceptre || 0),
@@ -1971,15 +2110,19 @@ function preparerNiveau() {
     maxPouv: d.maxPouv, ecart: d.ecart, sortie: d.sortie, rot: d.rot / (1 + 0.12 * (at.estomac || 0)), nuage: d.nuage, aide: d.aide,
     chauffe: d.chauffe, cmdMax: d.cmdMax, pointe: d.pointe, meteo: d.meteo, gapMeteo: d.gapMeteo, delai: d.delai * fr, delaiPlus: d.delaiPlus * fr
   };
-  J.vHero = d.vHero * (1 + 0.02 * (at.baskets || 0)) * (rg === 'fusee' ? 1.12 : 1);
+  // vBase : la vitesse de référence, celle sur laquelle se règlent les méchants ; les baskets n'accélèrent que le héros
+  J.vBase = d.vHero * (rg === 'fusee' ? 1.12 : 1); J.vHero = J.vBase * (1 + 0.03 * (at.baskets || 0));
   if (rg === 'presses') J.cfg.vEnn += 0.06;
   if (rg === 'tempete') J.cfg.gapMeteo = 4;
   if (rg === 'express' || J.mode === 'survie') J.cfg.cmdMax = 999;
   if (J.mode === 'survie') J.cfg.pointe = 0;
-  const et = etape(n);
+  const et = etape(J.niveau);
   J.theme = et.theme; J.ville = et.ville; J.titre = et.titre;
   // écran tenu en hauteur (téléphone) : le labyrinthe est plus haut que large
-  const rz = zone.getBoundingClientRect(), debout = rz.height > rz.width * 1.15;
+  const rz = zone.getBoundingClientRect(); let debout = rz.height > rz.width * 1.15;
+  // tournoi : le terrain garde la forme vue par le premier joueur ; défi du jour : toujours couché, pour que tous aient le même
+  if (J.mode === 'tournoi' && J.tournoi) { if (J.tournoi.debout === undefined) J.tournoi.debout = debout; debout = J.tournoi.debout; }
+  if (J.mode === 'jour') debout = false;
   const grand = d.cw + Math.min(4, Math.floor((n - 1) / 2)), petit = d.ch + Math.min(3, Math.floor((n - 1) / 3));
   // défi du jour et tournoi : la graine est fixée, tout le monde a le même labyrinthe
   const graine = J.graine ? (J.graine + n * 7919) >>> 0 : (Math.random() * 1e9) | 0, ligne = TRAMS[J.ville.nom], avecTram = !!ligne && !(J.diff === 'mini' && n < 3);
@@ -2023,19 +2166,21 @@ function preparerNiveau() {
   // un méchant de plus toutes les deux villes
   const nb = Math.min(autres.length, d.ennemis + Math.floor((n - 1) / 2), d.maxEnn);
   let ordre = autres.slice();
-  if (autres.length > nb || !J.ordre) { for (let i = ordre.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const t = ordre[i]; ordre[i] = ordre[j]; ordre[j] = t; } J.ordre = ordre.map(p => p.id); }
+  if (autres.length > nb || !J.ordre) { const RO = J.graine ? rng(graine + 31) : Math.random; for (let i = ordre.length - 1; i > 0; i--) { const j = (RO() * (i + 1)) | 0; const t = ordre[i]; ordre[i] = ordre[j]; ordre[j] = t; } J.ordre = ordre.map(p => p.id); }
   else ordre = J.ordre.map(persoDe).filter(Boolean);
-  if (J.diff === 'mini' && n <= 2) { const dur = q => q.pouvoir === 'teleport' || q.pouvoir === 'turbo' || q.pouvoir === 'ombre' ? 1 : 0; ordre = ordre.slice().sort((x, y) => dur(x) - dur(y)); }
+  if (J.diff === 'mini' && n <= 4) { const dur = q => ['teleport', 'turbo', 'ombre', 'vertige', 'boule', 'feu'].indexOf(q.pouvoir) >= 0 ? 1 : 0; ordre = ordre.slice().sort((x, y) => dur(x) - dur(y)); }
   J.ennemis = ordre.slice(0, nb).map(creerEnnemi);
   // le chef des méchants : toutes les six villes de la tournée, ou quand la règle du jour l'annonce
-  if (nb >= 2 && ((J.mode === 'tournee' && n % 6 === 0) || rg === 'chef')) J.ennemis[0].chef = { pv: 3 };
+  if (nb >= 1 && ((J.mode === 'tournee' && n % 6 === 0) || rg === 'chef')) { const pv = J.diff === 'mini' ? 2 : 3; J.ennemis[0].chef = { pv, max: pv }; }
+  // le rival : celui qui a le plus souvent attrapé ce joueur (trois fois au moins)
+  if (J.mode !== 'tournoi') { const pris = profil(J.heroId).pris; let best = null, bn = 2; if (estObjet(pris)) for (const e of J.ennemis) { const v = +pris[e.perso.id] || 0; if (v > bn && !e.chef) { bn = v; best = e; } } if (best) best.rival = true; }
   J.peur = 0; J.combo = 0; J.cycle = J.cfg.chasse + (nb - 1) * J.cfg.sortie * 0.5;   // la première poursuite dure assez pour que tous soient sortis
   J.balade = 0; J.bonus = null; J.tBonus = rg === 'objets' ? 3 : 10; J.coeurDonne = false; J.tPortail = 0; J.cleJ = -1;
   J.fixes = {}; J.fixesG = {}; J.pertes = 0; J.aideDonnee = false; J.serie = 0; J.tSerie = 0; J.guide = null; J.coupable = '';
-  J.stats = { croques: 0, pets: 0, rots: 0, pertes: 0, t0: J.temps, livraisons: 0, oufs: 0, assommes: 0, multiMax: 1, duree: 0, festins: 0, plats: 0, boss: 0, tram: 0, objets: 0 };
+  J.stats = { croques: 0, pets: 0, rots: 0, pertes: 0, t0: J.temps, livraisons: 0, oufs: 0, assommes: 0, multiMax: 1, duree: 0, festins: 0, plats: 0, boss: 0, tram: 0, objets: 0, lieux: {}, pris: {}, rev: {} };
   J.cmd = J.lieux.length > 1 ? { etat: 'attente', t: 5, de: null, vers: null, max: 1, premiere: true, prime: 0 } : null; J.guideCmd = null;
-  J.fievre = 0; J.festin = null; J.festinArme = true; J.final = false; J.tDefi = 1; J.defisVus = [false, false]; J.tSerie = 0; J.stress = 0; J.tVille = 0; J.pointe = false; J.meteo = null; J.tMeteo = d.gapMeteo * (0.7 + Math.random() * 0.4); J.cadeaux = []; J.eclairs = []; J.foudre = null; J.flash = 0;
-  J.defis = defisDuNiveau(); J.etoiles = 0;
+  J.fievre = 0; J.festin = null; J.festinArme = true; J.final = false; J.tDefi = 1; J.defisVus = [false, false]; J.tSerie = 0; J.stress = 0; J.tVille = 0; J.pointe = false; J.meteo = null; J.tMeteo = J.cfg.gapMeteo * (0.7 + Math.random() * 0.4); J.cadeaux = []; J.eclairs = []; J.foudre = null; J.flash = 0;
+  J.defis = J.mode === 'tournee' ? defisDuNiveau() : []; J.etoiles = 0;
   J.tram = L.tram ? { y: L.tram.y, ligne, etat: 'attente', t: 12 + Math.random() * 8, x: 0, dir: 1, v: 0, vu: false, bip: 0 } : null;
   J.amb = []; for (let i = 0; i < 26; i++) J.amb.push({ x: Math.random(), y: Math.random(), k: 0.6 + Math.random() * 0.8, ph: Math.random() * 6 });
   particules = [];
@@ -2047,7 +2192,7 @@ function preparerNiveau() {
 }
 function placer() {
   const h = J.hero;
-  h.tx = L.sx; h.ty = L.sy; h.dx = h.dy = 0; h.p = 0; h.wx = h.wy = 0; h.bx = h.by = 0; h.ralenti = 0; h.gele = 0; h.envers = 0; h.pue = 0; h.piment = 0; h.aimant = 0; h.invul = J.cfg.aide ? 3 : 2; h.regard = { x: 0, y: -1 };
+  h.tx = L.sx; h.ty = L.sy; h.dx = h.dy = 0; h.p = 0; h.wx = h.wy = 0; h.bx = h.by = 0; h.ralenti = 0; h.gele = 0; h.envers = 0; h.pue = 0; h.piment = 0; h.aimant = 0; h.invul = J.diff === 'mini' ? 5 : J.diff === 'facile' ? 4 : J.cfg.aide ? 3 : 2; h.regard = { x: 0, y: -1 };
   // les méchants attendent en rang dans leur maison, et sortent un par un
   const n = J.ennemis.length, ecart = Math.min(1, 4.2 / Math.max(1, n - 1));
   J.ennemis.forEach((e, i) => {
@@ -2075,8 +2220,8 @@ function versCase(i) {
 function carteVers(i, fixe) { if (i === J.cleJ) return J.dJ; const m = fixe ? J.fixes : J.cartes; return m[i] || (m[i] = bfs(i)); }
 
 function vitesse(e) {
-  if (e.etat === 'retour') return J.vHero * 2.3;
-  let v = J.vHero * J.cfg.vEnn * (e.pv.id === 'pleurs' ? 0.88 : 1);
+  if (e.etat === 'retour') return J.vBase * 2.3;
+  let v = J.vBase * J.cfg.vEnn * (e.pv.id === 'pleurs' ? 0.88 : 1);
   if (e.pue > 0 && e.pv.id !== 'pet') v *= 0.6;          // dans le nuage d'un prout, tout le monde ralentit
   if (J.pointe) v *= 1.08;
   if (e.chef) v *= 1.06;
@@ -2086,9 +2231,9 @@ function vitesse(e) {
   const pv = e.pv;
   if (pv.phase === 'actif') {
     if (pv.id === 'turbo') v *= 2.3;
-    else if (pv.id === 'boule') v = J.vHero * 2.3;
-    else if (pv.id === 'pet') v = Math.min(v * 1.7, J.vHero * 1.06);      // propulsé par son prout
-    else if (pv.id === 'ombre') v = Math.min(v * 1.5, J.vHero * 1.08);
+    else if (pv.id === 'boule') v = J.vBase * 2.3;
+    else if (pv.id === 'pet') v = Math.min(v * 1.7, J.vBase * 1.06);      // propulsé par son prout
+    else if (pv.id === 'ombre') v = Math.min(v * 1.5, J.vBase * 1.08);
   }
   return v;
 }
@@ -2107,7 +2252,8 @@ function demiTour(e) { if (e.dx || e.dy) { e.tx += e.dx; e.ty += e.dy; e.dx = -e
 function gain(pts, x, y, col) { if (J.x2 > 0) pts *= 2; J.score += pts; texte('+' + pts, x, y, col || '#ffffff'); }
 // Un plat avalé, à la case i (x, y) : points, appétit, festin, jauge du rot.
 function manger(i, x, y) {
-  J.items[i] = 0; J.restants--; J.stats.plats++; son('miam'); if (!CALME) miettes(x, y);
+  J.items[i] = 0; J.restants--; J.stats.plats++; if (!CALME) miettes(x, y);
+  if (J.temps - (J.tMiam || 0) > 0.045 || J.temps < (J.tMiam || 0)) { J.tMiam = J.temps; son('miam'); }   // l'aimant avale plusieurs plats d'un coup : un seul bruit
   // l'appétit : manger sans s'arrêter fait monter le multiplicateur, de ×1 à ×5
   chauffer(J.cfg.chauffe); J.tSerie = 0.8;
   if (J.festin && ++J.festin.n >= 8) {
@@ -2119,7 +2265,7 @@ function manger(i, x, y) {
   // le coup de feu : les derniers plats comptent double
   if (!J.final && J.mode !== 'survie' && J.total >= 40 && J.restants > 0 && J.restants <= J.total * 0.2) { J.final = true; alerte('Coup de feu ! Les derniers plats comptent double', 'pointe'); son('sirene'); }
   if (soda) texte('Glou glou !', x, y - 0.4, '#7df9ff');
-  if (J.restants === 10) texte('Plus que 10 !', x, y - 0.5, '#ffffff'); else if (J.restants === 1) texte('Le dernier !', x, y - 0.5, '#ffd23f');
+  if (J.mode !== 'survie') { if (J.restants === 10) texte('Plus que 10 !', x, y - 0.5, '#ffffff'); else if (J.restants === 1) texte('Le dernier !', x, y - 0.5, '#ffd23f'); }
   // chaque plat remplit la jauge du gros rot
   if (J.jauge < 1) { J.jauge = Math.min(1, J.jauge + 1 / J.cfg.rot); if (J.jauge >= 1) { texte('Rot prêt !', x, y - 1.1, '#c8f56a'); son('rotPret'); } }
 }
@@ -2145,6 +2291,7 @@ function arriveeHero(h) {
 function couronner() {
   J.peur = J.cfg.couronne; J.combo = 0; J.bonusPeur = 0;
   for (const e of J.ennemis) if (e.etat === 'chasse') { annulerPouvoir(e); e.etat = 'peur'; demiTour(e); }
+  { const ch = J.ennemis.find(e => e.chef && !e.vaincu); if (ch && J.hero && J.etat === 'jeu') texte('Croque le chef ! Encore ' + ch.chef.pv, posX(J.hero), posY(J.hero) - 1.7, '#ffd23f'); }
   for (const l of J.leurres) fumee(posX(l), posY(l), '#8fe3f2');
   J.leurres = []; J.tirs = []; J.bombes = [];
 }
@@ -2492,7 +2639,7 @@ function majLeurres(dt) {
   const h = J.hero, hx = posX(h), hy = posY(h);
   for (let i = J.leurres.length - 1; i >= 0; i--) {
     const l = J.leurres[i]; l.vie -= dt;
-    const v = J.vHero * J.cfg.vEnn;
+    const v = J.vBase * J.cfg.vEnn;
     avancer(l, v, dt, choisirDir); l.marche += dt * v * 1.7;
     const lx = posX(l), ly = posY(l);
     if (l.vie <= 0) { fumee(lx, ly, '#8fe3f2'); J.leurres.splice(i, 1); }
@@ -2511,6 +2658,7 @@ function toucher(qui) {
   const h = J.hero; etincelles(posX(h), posY(h), '#ff6b5e', 26);
 }
 function apresTouche() {
+  { const e = J.ennemis.find(q => q.perso.nom === J.coupable); if (e) J.stats.pris[e.perso.id] = (J.stats.pris[e.perso.id] || 0) + 1; }
   J.vies--; J.pertes++; J.stats.pertes++; J.fievre = 0; J.festin = null; J.livreur = 0;
   if (J.cmd && J.cmd.etat === 'portee') { J.cmd.etat = 'attente'; J.cmd.t = 6; if (J.vies > 0) alerte('Commande perdue en route', 'pointe'); }
   majHud();
@@ -2546,6 +2694,7 @@ function pas(dt) {
   J.tDefi -= dt;
   if (J.tDefi <= 0) { J.tDefi = 0.5; J.defis.forEach((d, k) => { if (d.direct && !J.defisVus[k] && d.ok(J.stats)) { J.defisVus[k] = true; alerte('Défi réussi : ' + d.txt, 'defi'); son('etoile'); etincelles(posX(h), posY(h), '#ffd23f', 20); } }); }
   J.tVille += dt;
+  J.tImmobile = h.dx || h.dy || h.gele > 0 ? 0 : (J.tImmobile || 0) + dt;
   if (!J.pointe && J.cfg.pointe && J.tVille > J.cfg.pointe) { J.pointe = true; alerte('Heure de pointe ! Les méchants accélèrent', 'pointe'); son('sirene'); }
   if (h.invul > 0) h.invul -= dt;
   if (h.envers > 0) { h.envers -= dt; if (h.envers <= 0) { h.wx = h.bx; h.wy = h.by; } }
@@ -2595,7 +2744,7 @@ function pas(dt) {
     if (vus.length) { const e = au(vus); crier(e, au(e.etat === 'peur' ? GAGS_PEUR : GAGS)); }
   }
   // la flèche vers les derniers plats
-  if (J.restants <= 10 && J.restants > 0) {
+  if (J.restants <= 10 && J.restants > 0 && J.mode !== 'survie') {
     J.tGuide -= dt;
     if (J.tGuide <= 0) {
       J.tGuide = 0.25; let best = -1, bd = 1e9;
@@ -2633,6 +2782,7 @@ function pas(dt) {
       if (!CALME) J.gelImpact = 0.07;
       e.etat = 'retour'; e.sonne = 0; crier(e, au(['Oh non !', 'Aïe !', 'Pas mes fesses !', 'Même pas mal !']));
       if (e.chef) frapperChef(e);
+      if (e.rival) { J.stats.rev[e.perso.id] = (J.stats.rev[e.perso.id] || 0) + 1; gain(500, posX(e), posY(e) - 1.5, '#ff8fa3'); texte('Revanche sur ' + e.perso.nom + ' !', posX(e), posY(e) - 2.2, '#ffffff'); }
       continue;
     }
     if (e.sonne > 0) continue;
@@ -2641,7 +2791,7 @@ function pas(dt) {
     if (d < 1.6) e.proche = true;
     else if (e.proche && d > 2.2) { e.proche = false; if (!(e.tOuf > 0) && h.invul <= 0) { e.tOuf = 4; J.stats.oufs++; chauffer(8); gain(50 * multi(), hx, hy - 0.3, '#7df9ff'); texte('Ouf !', hx, hy - 1.0, '#ffffff'); son('ouf'); if (J.jauge < 1) { J.jauge = Math.min(1, J.jauge + 0.12); if (J.jauge >= 1) son('rotPret'); } if (J.cmd && J.cmd.etat === 'portee' && !J.cmd.prime) { J.cmd.prime = 150; texte('Prime de risque !', hx, hy - 1.6, '#ffd23f'); } } }
     if (d > (e.chef ? 0.85 : 0.66)) continue;
-    if (h.invul <= 0) { if (h.bouclier) { e.sonne = 1.5; crier(e, 'Aïe !'); } else crier(e, 'Je t\'ai eu !'); toucher(e.perso.nom); return; }
+    if (h.invul <= 0) { if (h.bouclier) { annulerPouvoir(e); e.sonne = 1.5; crier(e, 'Aïe !'); } else crier(e, 'Je t\'ai eu !'); toucher(e.perso.nom); return; }
   }
   // bonus
   if (J.bonus) { J.bonus.t -= dt; if (J.bonus.t <= 0) { J.bonus = null; J.tBonus = delaiBonus(); } }
@@ -2672,7 +2822,7 @@ function gagner() {
   J.stats.duree = J.tVille; if (J.tram) J.tram.etat = 'attente';
   if (J.mode === 'tournee') noterEtoiles(); else { J.etoilesTot = J.etoilesAvant = 0; J.acquis = [false, false]; }
   if (!J.stats.pertes && (J.diff === 'normal' || J.diff === 'difficile')) exploit('intouchable');
-  if (J.tVille < 90 && (J.diff === 'normal' || J.diff === 'difficile')) exploit('eclair');
+  if (J.tVille < 110 && (J.diff === 'normal' || J.diff === 'difficile')) exploit('eclair');
   if (J.ville.nom === 'Paris') exploit('paris');
   verser(true);
   cadrer(false, 0.016); majHud(); majPuces();
@@ -2908,6 +3058,7 @@ function dessiner() {
   const h = J.hero, liste = J.ennemis.concat(J.leurres, [h]).sort((a, b) => posY(a) - posY(b));
   for (const e of liste) {
     const px = posX(e) * S + m, py = posY(e) * S + m, tt = sprites.tetes[e.perso.id];
+    if (e !== h && (posX(e) < x0 - 4 || posX(e) > x1 + 4 || posY(e) < y0 - 4 || posY(e) > y1 + 4)) continue;   // hors de l'écran : rien à dessiner
     if (e === h) {
       let ech = 1, rot = 0, alpha = 1, tete = tt.choix;
       if (J.etat === 'touche') { const k = clamp(1 - J.t / 1.4, 0, 1); ech = 1 - k * k; rot = k * 14; tete = tt.m[0]; }
@@ -2951,6 +3102,12 @@ function dessiner() {
         c.save(); c.translate(ax, ay); c.rotate(Math.atan2(g.y, g.x)); c.fillStyle = urgent ? '#ff4d6d' : '#ff9f1c'; c.strokeStyle = '#15302a'; c.lineWidth = S * 0.04; c.lineJoin = 'round';
         c.beginPath(); c.moveTo(S * 0.94, 0); c.lineTo(S * 0.58, -S * 0.27); c.lineTo(S * 0.58, S * 0.27); c.closePath(); c.fill(); c.stroke(); c.restore();
         picto(c, (porte ? cm.vers : cm.de).type, ax, ay, S * 0.4);   // le pictogramme du lieu où aller
+      }
+      if (J.etat === 'jeu' && J.tImmobile > 1.6) {
+        // personne ne bouge : des flèches montrent par où l'on peut partir
+        const gl = 1.55 + 0.16 * Math.sin(t * 6);
+        c.fillStyle = 'rgba(255,255,255,' + (0.6 + 0.3 * Math.sin(t * 6)).toFixed(2) + ')'; c.strokeStyle = '#15302a'; c.lineWidth = S * 0.04; c.lineJoin = 'round';
+        for (const q of D4) { if (!libre(h.tx + q.x, h.ty + q.y)) continue; c.save(); c.translate(px + q.x * S * gl, py - S * 0.2 + q.y * S * gl); c.rotate(Math.atan2(q.y, q.x)); c.beginPath(); c.moveTo(S * 0.32, 0); c.lineTo(-S * 0.16, -S * 0.27); c.lineTo(-S * 0.16, S * 0.27); c.closePath(); c.fill(); c.stroke(); c.restore(); }
       }
       if (J.etat === 'decompte') {
         // une flèche montre au joueur où il est
@@ -2997,9 +3154,13 @@ function dessiner() {
     }
     if (e.chef) { ech *= e.etat === 'maison' ? 1.15 : 1.4; if (e.vaincu) { alpha = 0.4; rot = 0.5; } }
     dessinerPerso(px, py, { tete: visageDe(e), couleur: e.perso.couleur, anneau: e.perso.couleur, marche: e.marche, mechant: true, peur, ech, rot, alpha, rouge, haut, voile, vx: e.fige ? 0 : e.dx, envers: e.sonne > 0, chef: !!e.chef && !e.vaincu });
+    if (e.rival && e.etat === 'chasse') {
+      const f = Math.round(S * 0.3), yr = Math.max(oy + 104 * dpr, py - S * 2.7); c.font = '700 ' + f + 'px ' + POLICE; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText('Ton rival').width + f; c.fillStyle = '#b3121f'; rr(c, px - w / 2, yr - f * 0.75, w, f * 1.5, f * 0.7); c.fill(); c.fillStyle = '#ffffff'; c.fillText('Ton rival', px, yr + f * 0.05);
+    }
     if (e.chef && !e.vaincu && (e.etat === 'chasse' || e.etat === 'peur')) {
       // les trois cœurs du chef
-      const d = S * 0.2; for (let j = 0; j < 3; j++) { c.globalAlpha = j < e.chef.pv ? 1 : 0.25; c.drawImage(sprites.coeur, px + (j - 1) * S * 0.46 - d, py - S * 3.15 - d, d * 2, d * 2); } c.globalAlpha = 1;
+      const d = S * 0.2, nc = e.chef.max || 3, yc = Math.max(oy + 104 * dpr, py - S * 3.15); for (let j = 0; j < nc; j++) { c.globalAlpha = j < e.chef.pv ? 1 : 0.25; c.drawImage(sprites.coeur, px + (j - (nc - 1) / 2) * S * 0.46 - d, yc - d, d * 2, d * 2); } c.globalAlpha = 1;
     }
   }
   dessinerTram(t);
@@ -3064,7 +3225,7 @@ function dessiner() {
   }
   c.globalAlpha = 1;
   const hautBulle = oy + (vw < 560 ? 92 : 70) * dpr;
-  for (const e of J.ennemis) if (e.bulle && e.etat !== 'maison') bulle(posX(e) * S + m, (posY(e) - (e.haut || 0)) * S + m, e.bulle.txt, hautBulle);
+  for (const e of J.ennemis) if (e.bulle && e.etat !== 'maison' && posX(e) > x0 - 2 && posX(e) < x1 + 2 && posY(e) > y0 - 2 && posY(e) < y1 + 3) bulle(posX(e) * S + m, (posY(e) - (e.haut || 0)) * S + m, e.bulle.txt, hautBulle);
   if (J.foudre) {
     // l'éclair, du haut de l'écran jusqu'à la case
     const fx = J.foudre.x * S + m, fy = J.foudre.y * S + m, n = 6;
@@ -3109,7 +3270,7 @@ function dessinerCarte() {
   if (J.bonus && Math.floor(J.temps * 4) % 2) { k.fillStyle = J.bonus.type === 'coeur' ? '#ff4d6d' : '#ff9f1c'; disque(k, (J.bonus.x + 0.5) * u, (J.bonus.y + 0.5) * u, u * 1.2); }
   { const cm = J.cmd; if (cm && cm.etat !== 'attente') { const but = cm.etat === 'prete' ? cm.de : cm.vers; k.fillStyle = cm.etat === 'prete' ? '#ffd23f' : '#7bd65a'; if (Math.floor(J.temps * 4) % 2) k.fillRect((but.x0 + 0.5) * u, (but.y0 + 0.5) * u, 4 * u, 2 * u); } }
   if (J.tram && J.tram.etat !== 'attente' && Math.floor(J.temps * 5) % 2) { k.fillStyle = 'rgba(255,70,60,.75)'; k.fillRect(0, (J.tram.y + 0.1) * u, L.W * u, 0.8 * u); }
-  if (!(J.meteo && J.meteo.type === 'brouillard')) for (const e of J.ennemis) { if (e.etat === 'retour' || (e.pv.id === 'cache' && e.pv.phase === 'actif')) continue; k.fillStyle = e.etat === 'peur' ? '#bcd6ff' : e.perso.couleur; disque(k, (posX(e) + 0.5) * u, (posY(e) + 0.5) * u, u * 1.0); }
+  if (!(J.meteo && J.meteo.type === 'brouillard')) for (const e of J.ennemis) { if (e.etat === 'retour' || e.vaincu || (e.pv.id === 'cache' && e.pv.phase === 'actif')) continue; k.fillStyle = e.etat === 'peur' ? '#bcd6ff' : e.perso.couleur; disque(k, (posX(e) + 0.5) * u, (posY(e) + 0.5) * u, u * 1.0); }
   k.fillStyle = '#ffffff'; disque(k, (posX(J.hero) + 0.5) * u, (posY(J.hero) + 0.5) * u, u * 1.25);
   k.strokeStyle = 'rgba(255,255,255,.7)'; k.lineWidth = d; k.strokeRect(cam.x * u, cam.y * u, cv.width / S * u, cv.height / S * u);
 }
@@ -3129,6 +3290,12 @@ function majHud(force) {
   if (force || hudVu.reste !== J.restants) { hudVu.reste = J.restants; $('#hud-reste').textContent = J.restants + (etroit ? '' : ' à manger'); }
   if (force || hudVu.vies !== J.vies) { hudVu.vies = J.vies; const v = Math.max(0, J.vies); $('#hud-vies').innerHTML = v > (etroit ? 3 : 6) ? COEUR + '<b>×' + v + '</b>' : new Array(v + 1).join(COEUR); }
   if (force) { $('#hud-niveau').textContent = etroit ? 'Reste' : J.mode === 'survie' ? 'Vague ' + J.vague : J.mode === 'jour' ? 'Défi du jour' : 'Niveau ' + J.niveau; $('#hud-ville').textContent = J.ville.nom; $('#hud-tete').src = J.hero.perso.url; }
+  // les trois étoiles de la ville, sous les yeux pendant qu'on joue
+  if (force || J.temps - (hudVu.tDef || 0) > 0.4 || J.temps < (hudVu.tDef || 0)) {
+    hudVu.tDef = J.temps;
+    const etat = J.mode === 'tournee' && J.defis.length ? J.defis.map(q => q.ok(Object.assign({}, J.stats, { duree: J.tVille })) ? '1' : '0').join('') : '';
+    if (force || hudVu.defis !== etat) { hudVu.defis = etat; $('#hud-defis').innerHTML = etat ? ETOILE(true) + ETOILE(etat[0] === '1') + ETOILE(etat[1] === '1') : ''; }
+  }
   const mu = multi(), fq = Math.round(J.fievre / 4);
   if (force || hudVu.fq !== fq || hudVu.mu !== mu) { hudVu.fq = fq; hudVu.mu = mu; const b = $('#hud-multi'); b.textContent = '×' + mu; b.className = mu >= 5 ? 'feu' : mu > 1 ? 'chaud' : ''; $('#hud-fievre').style.width = Math.round(J.fievre) + '%'; }
   // la ligne d'état : commande en cours, météo, heure de pointe
@@ -3136,17 +3303,18 @@ function majHud(force) {
   if (cm && cm.etat === 'prete') info = 'Commande prête : ' + cm.de.nom; else if (cm && cm.etat === 'portee') info = 'À livrer : ' + cm.vers.nom + ', ' + Math.max(0, Math.ceil(cm.t)) + ' s';
   if (mt) info += (info ? '  ·  ' : '') + mt.nom + ' ' + Math.max(0, Math.ceil(mt.t)) + ' s';
   if (J.festin) info = 'Festin ' + J.festin.n + '/8' + (info ? '  ·  ' + info : '');
+  { const dc = J.defis.find(q => q.chrono); if (dc && dc.chrono - J.tVille > 0 && J.etat === 'jeu') info += (info ? '  ·  ' : '') + 'Défi : encore ' + Math.ceil(dc.chrono - J.tVille) + ' s'; }
   if (J.x2 > 0) info += (info ? '  ·  ' : '') + 'Points ×2 ' + Math.ceil(J.x2) + ' s';
   if (J.hero.aimant > 0) info += (info ? '  ·  ' : '') + 'Aimant ' + Math.ceil(J.hero.aimant) + ' s';
   if (J.tram && J.tram.etat === 'annonce') info = 'Tramway ' + J.tram.ligne + ' !' + (info ? '  ·  ' + info : '');
   if (J.pointe) info += (info ? '  ·  ' : '') + 'Heure de pointe';
   if (J.etat !== 'jeu' && J.etat !== 'decompte') info = '';
   if (force || hudVu.info !== info) { hudVu.info = info; const el = $('#infos'); el.textContent = info; el.hidden = !info; el.className = cm && cm.etat === 'portee' && cm.t < 5 ? 'urgent' : ''; }
-  const jq = Math.round(J.jauge * 30);
+  const jq = Math.round(J.jauge * 30), pretRot = J.jauge >= 1;
   // le rot est prêt et un méchant est à portée : le bouton s'affole
   let vise = false;
-  if (J.jauge >= 1 && J.etat === 'jeu') { const hx = posX(J.hero), hy = posY(J.hero); vise = J.ennemis.some(e => e.etat === 'chasse' && !(e.sonne > 0) && Math.hypot(posX(e) - hx, posY(e) - hy) < PORTEE_ROT - 0.5); }
-  if (force || hudVu.jauge !== jq || hudVu.vise !== vise) { hudVu.jauge = jq; hudVu.vise = vise; const b = $('#b-rot'); b.style.setProperty('--j', J.jauge.toFixed(3)); b.classList.toggle('pret', J.jauge >= 1); b.classList.toggle('cible', vise); }
+  if (J.jauge >= 1 && J.etat === 'jeu') { const hx = posX(J.hero), hy = posY(J.hero); vise = J.ennemis.some(e => e.etat === 'chasse' && !(e.sonne > 0) && Math.hypot(posX(e) - hx, posY(e) - hy) < PORTEE_ROT + ((ROT_HEROS[J.hero.perso.pouvoir] || {}).loin || 0) - 0.3); }
+  if (force || hudVu.jauge !== jq || hudVu.vise !== vise || hudVu.pretRot !== pretRot) { hudVu.jauge = jq; hudVu.vise = vise; hudVu.pretRot = pretRot; const b = $('#b-rot'); b.style.setProperty('--j', J.jauge.toFixed(3)); b.classList.toggle('pret', J.jauge >= 1); b.classList.toggle('cible', vise); }
 }
 function majPuces(force) {
   const box = $('#mechants');
@@ -3159,12 +3327,13 @@ function majPuces(force) {
     if (s !== e.puceEtat && e.puce) { e.puceEtat = s; e.puce.className = s; }
   }
 }
-function panneau(html) { $('#boite').innerHTML = html; $('#panneau').hidden = false; const b = $('#boite button'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { } } }
+function panneau(html) { J.repeindre = true; $('#boite').innerHTML = html; $('#panneau').hidden = false; const b = $('#boite button'); if (b) { try { b.focus({ preventScroll: true }); } catch (e) { } } }
 function fermerPanneau() { $('#panneau').hidden = true; $('#boite').innerHTML = ''; }
 function afficherIntro() {
   J.etat = 'intro'; $('#alerte').hidden = true;
-  const serre = J.ennemis.length > 4;
-  const li = J.ennemis.map(e => '<li style="--c:' + e.perso.couleur + '"' + (e.chef ? ' class="chef"' : '') + '><span class="diable">' + CORNES + '<img alt="" src="' + e.perso.urlM + '"></span><div><b>' + echapper(e.perso.nom) + (e.chef ? ', le chef' : '') + '</b><span>' + POUVOIRS[e.pv.id].nom + (serre ? '' : '. ' + POUVOIRS[e.pv.id].desc) + '</span></div></li>').join('');
+  // les longues explications ne sont montrées qu'aux deux premières villes d'un joueur
+  const serre = J.ennemis.length > 4 || Math.min(vw, vh) < 600, novice = (+profil(J.heroId).cumul.villes || 0) < 2;
+  const li = J.ennemis.map(e => '<li style="--c:' + e.perso.couleur + '"' + (e.chef ? ' class="chef"' : '') + '><span class="diable">' + CORNES + '<img alt="" src="' + e.perso.urlM + '"></span><div><b>' + echapper(e.perso.nom) + (e.chef ? ', le chef' : '') + (e.rival ? ', ton rival' : '') + '</b><span>' + POUVOIRS[e.pv.id].nom + (serre || !novice ? '' : '. ' + POUVOIRS[e.pv.id].desc) + '</span></div></li>').join('');
   const tour = etape(J.niveau).tour, m = lire(CLE, {}) || {}, deja = (m.etoiles && m.etoiles[J.diff] && m.etoiles[J.diff][J.niveau]) || 0, acq = (m.defis && m.defis[J.diff] && m.defis[J.diff][J.niveau]) || [deja >= 2, deja >= 3];
   const restos = J.lieux.filter(l => l.type === 'resto').map(l => l.nom), autres = J.lieux.filter(l => l.type !== 'resto').map(l => l.nom);
   const liste = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0];
@@ -3173,16 +3342,17 @@ function afficherIntro() {
   // l'en-tête et la règle changent avec le jeu choisi
   let sur = 'Niveau ' + J.niveau + ' · la tournée de SEMA' + (tour > 1 ? ', tour ' + tour : ''), regle = '', defis = '';
   if (J.mode === 'jour') { sur = 'Défi du ' + dateLongue(); regle = '<p class="regle-jour"><b>Règle du jour : ' + echapper(J.regle.nom) + '.</b> ' + echapper(J.regle.desc) + '</p>'; }
-  else if (J.mode === 'survie') { sur = 'Survie'; regle = '<p class="regle-jour"><b>Tiens le plus longtemps possible.</b> Les plats repoussent, et une vague arrive toutes les 30 secondes : un méchant de plus, tout le monde plus vite.</p>'; }
+  else if (J.mode === 'survie') { sur = 'Survie'; regle = '<p class="regle-jour"><b>Tiens le plus longtemps possible.</b> Les plats repoussent, et une vague arrive toutes les ' + (J.diff === 'mini' ? 40 : 30) + ' secondes : un méchant de plus, tout le monde plus vite. Une médaille à 1, 2, 3 et 5 minutes.</p>'; }
+  else if (J.mode === 'tournee' && J.regle) regle = '<p class="regle-jour"><b>Règle du deuxième tour : ' + echapper(J.regle.nom) + '.</b> ' + echapper(J.regle.desc) + '</p>';
   else if (J.mode === 'tournoi' && J.tournoi) { const t = J.tournoi; sur = 'Tournoi de la famille · joueur ' + (t.res.length + 1) + ' sur ' + t.ids.length; regle = '<p class="regle-jour"><img alt="" src="' + J.hero.perso.url + '"><span><b>À toi, ' + echapper(J.hero.perso.nom) + ' !</b> Tout le monde joue la même ville : le meilleur score gagne.</span></p>'; }
   else defis = '<ul class="defis"><li>' + ETOILE(deja >= 1) + 'Mange tout</li><li>' + ETOILE(!!acq[0]) + echapper(J.defis[0].txt) + '</li><li>' + ETOILE(!!acq[1]) + echapper(J.defis[1].txt) + '</li></ul>';
   const chef = J.ennemis.find(e => e.chef);
   let plus = '';
-  if (chef) plus += '<p class="astuce"><b>' + echapper(chef.perso.nom) + ' est le chef des méchants.</b> Plus gros et plus rapide : croque-le 3 fois sous une couronne pour le battre.</p>';
+  if (chef) plus += '<p class="astuce"><b>' + echapper(chef.perso.nom) + ' est le chef des méchants.</b> Plus gros et plus rapide : croque-le ' + chef.chef.max + ' fois sous une couronne. Il garde ses blessures d\'une couronne à l\'autre.</p>';
   if (J.tram) plus += '<p class="astuce"><b>Le tramway ' + J.tram.ligne + ' traverse la ville.</b> Quand ça sonne, sors des rails. Les méchants, eux, se font renverser.</p>';
   panneau('<p class="sur">' + sur + '</p><p><span class="ville grande">' + echapper(J.ville.nom) + '</span></p><h2>' + echapper(J.titre) + '</h2>' + regle + defis
-    + '<p>' + (J.ennemis.length > 1 ? 'Ils sont ' + J.ennemis.length + ' à te poursuivre :' : 'Attention, on te poursuit :') + '</p><ul class="liste' + (serre ? ' serre' : '') + '">' + li + '</ul>' + plus + lieux
-    + '<p class="astuce">Mange sans t\'arrêter pour faire monter ton appétit jusqu\'à ×5 : un festin démarre, 8 plats à avaler en 8 secondes. Jauge pleine : appuie sur <b>BURP</b>' + (TACTILE ? '' : ' (ou la barre d\'espace)') + ' et ton gros rot assomme les méchants. Ramasse les objets : aimant, bouclier, chrono, points doubles.</p>'
+    + '<p>' + (J.ennemis.length > 1 ? 'Ils sont ' + J.ennemis.length + ' à te poursuivre :' : 'Attention, on te poursuit :') + '</p><ul class="liste' + (serre ? ' serre' : '') + '">' + li + '</ul>' + plus + (novice ? lieux : '')
+    + (!novice ? '' : '<p class="astuce">Mange sans t\'arrêter pour faire monter ton appétit jusqu\'à ×5 : un festin démarre, 8 plats à avaler en 8 secondes. Jauge pleine : appuie sur <b>BURP</b>' + (TACTILE ? '' : ' (ou la barre d\'espace)') + ' et ton gros rot assomme les méchants. Ramasse les objets : aimant, bouclier, chrono, points doubles.</p>')
     + '<div class="actions"><button class="bouton grand" data-action="go">C\'est parti !</button><button class="bouton second" data-action="quitter">' + (J.mode === 'tournoi' ? 'Arrêter le tournoi' : 'Changer de personnage') + '</button></div>');
 }
 function record() { const m = lire(CLE, {}) || {}; return (m.records && m.records[J.diff]) || null; }
@@ -3204,8 +3374,8 @@ function noterRecord() {
   const m = lire(CLE, {}) || {}; m.records = m.records || {}; m.scores = m.scores || {};
   const r = m.records[J.diff], nouveau = J.score > 0 && (!r || J.score > r.score);
   if (nouveau) m.records[J.diff] = { score: J.score, niveau: J.niveau, qui: J.hero.perso.nom, ville: J.ville.nom };
-  const ancien = (m.scores[J.diff] || []).find(s => s.id === J.partieId);
-  let l = (m.scores[J.diff] || []).filter(s => s.id !== J.partieId);
+  const ancien = listeDe(m.scores[J.diff]).find(s => s.id === J.partieId);
+  let l = listeDe(m.scores[J.diff]).filter(s => s.id !== J.partieId);
   if (ancien && ancien.score >= J.score) l.push(ancien);   // une ville rejouée ne fait pas baisser le score déjà inscrit
   else if (J.score > 0) l.push({ id: J.partieId, qui: J.hero.perso.nom, pid: J.hero.perso.id, score: J.score, ville: J.ville.nom, niveau: J.niveau, dep: etape(J.debut || 1).ville.nom });
   l.sort((a, b) => b.score - a.score);
@@ -3223,17 +3393,18 @@ function chiffres() {
 function podium(l, moi, detail) {
   return '<ol class="podium">' + l.map((r, i) => { const p = persoDe(r.pid); return '<li' + (moi && r.pid === moi ? ' class="moi"' : '') + '><span class="rang">' + (i + 1) + '</span>' + (p && p.url ? '<img alt="" src="' + p.url + '">' : '<span class="sans"></span>') + '<b>' + echapper(r.qui) + '</b><span>' + detail(r) + '</span></li>'; }).join('') + '</ol>';
 }
+const BOUTON_BOUTIQUE = '<button class="bouton second" data-action="boutique">Boutique</button>';
 function afficherGagne() {
   if (J.mode === 'tournoi') { noterTournoi(true); afficherTournoi(); return; }
   if (J.mode === 'jour') { afficherJour(true); return; }
   noterRecord();
-  const suite = etape(J.niveau + 1), ok = J.acquis || J.defisOk || [false, false], tot = J.etoilesTot || J.etoiles, plein = J.vies >= viesMax();
+  const fini = J.niveau >= VILLES.length * 2, suite = etape(J.niveau + 1), ok = J.acquis || J.defisOk || [false, false], tot = J.etoilesTot || J.etoiles, plein = J.vies >= viesMax();
   const cadeau = plein ? '' : J.diff === 'mini' || J.diff === 'facile' ? 'Toutes tes vies te sont rendues pour la ville suivante.' : J.diff === 'normal' ? 'Une vie t\'est rendue pour la ville suivante.' : '';
   panneau('<p class="sur">Niveau ' + J.niveau + ' réussi</p><h2>Bravo ' + echapper(J.hero.perso.nom) + ' !</h2><p class="etoiles grandes">' + etoiles3(tot) + '</p>'
     + '<ul class="defis"><li class="ok">' + ETOILE(true) + 'Tout mangé</li><li class="' + (ok[0] ? 'ok' : 'non') + '">' + ETOILE(ok[0]) + echapper(J.defis[0].txt) + '</li><li class="' + (ok[1] ? 'ok' : 'non') + '">' + ETOILE(ok[1]) + echapper(J.defis[1].txt) + '</li></ul>'
     + '<p class="medaille">' + echapper(medaille()) + '</p>' + bilanHtml(J.bilan)
-    + '<p class="route"><span class="ville sortie">' + echapper(J.ville.nom) + '</span><span class="fleche" aria-hidden="true">➜</span><span class="ville">' + echapper(suite.ville.nom) + '</span></p>' + (cadeau ? '<p class="astuce">' + cadeau + '</p>' : '') + chiffres()
-    + '<div class="actions"><button class="bouton grand" data-action="suite">' + echapper(suite.ville.nom) + ', on y va !</button>' + (tot < 3 ? '<button class="bouton second" data-action="rejouer-ville">Rejouer pour : ' + echapper(J.defis[ok[0] ? 1 : 0].txt) + '</button>' : '') + '<button class="bouton second" data-action="quitter">Arrêter</button></div>');
+    + (fini ? '<p class="regle-jour"><span><b>Les deux tours de la tournée sont finis.</b> Il manque des étoiles ? Rejoue les villes depuis l\'accueil.</span></p>' : '<p class="route"><span class="ville sortie">' + echapper(J.ville.nom) + '</span><span class="fleche" aria-hidden="true">➜</span><span class="ville">' + echapper(suite.ville.nom) + '</span></p>' + (cadeau ? '<p class="astuce">' + cadeau + '</p>' : '')) + chiffres()
+    + '<div class="actions">' + (fini ? '<button class="bouton grand" data-action="quitter">Voir ma tournée</button>' : '<button class="bouton grand" data-action="suite">' + echapper(suite.ville.nom) + ', on y va !</button>') + BOUTON_BOUTIQUE + (tot < 3 ? '<button class="bouton second" data-action="rejouer-ville">Rejouer pour : ' + echapper(J.defis[ok[0] ? 1 : 0].txt) + '</button>' : '') + '<button class="bouton second" data-action="quitter">Arrêter</button></div>');
   son('etoile');
 }
 function afficherFin() {
@@ -3246,28 +3417,28 @@ function afficherFin() {
   else if (res.devant) phrase = (res.rang ? 'Tu es ' + res.rang + 'e du classement de la famille. ' : '') + 'Plus que ' + (res.devant.score - J.score + 10).toLocaleString('fr-FR') + ' points pour ' + (res.devant.qui === J.hero.perso.nom ? 'battre ton meilleur score' : 'dépasser ' + echapper(res.devant.qui)) + ' !';
   else if (r && r.score > J.score) phrase = 'Record à battre : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + echapper(r.qui) + '.';
   panneau('<p class="sur">Partie terminée à <span class="ville">' + echapper(J.ville.nom) + '</span></p><h2>' + (J.coupable ? 'Attrapé par ' + echapper(J.coupable) + ' !' : 'Attrapé !') + '</h2><p>' + phrase + '</p>' + chiffres() + bilanHtml(J.bilan)
-    + '<div class="actions"><button class="bouton grand" data-action="rejouer-ville">Encore une ! Rejouer ' + echapper(J.ville.nom) + '</button>' + (J.niveau > 1 ? '<button class="bouton second" data-action="rejouer">Repartir de Drancy</button>' : '') + '<button class="bouton second" data-action="quitter">Changer de personnage</button></div>');
+    + '<div class="actions"><button class="bouton grand" data-action="rejouer-ville">Encore une ! Rejouer ' + echapper(J.ville.nom) + '</button>' + (J.niveau > 1 ? '<button class="bouton second" data-action="rejouer">Repartir de Drancy</button>' : '') + BOUTON_BOUTIQUE + '<button class="bouton second" data-action="quitter">Changer de personnage</button></div>');
 }
 // Le défi du jour : gagné ou perdu, on voit le classement de la journée et l'on peut le rejouer.
 function afficherJour(gagne) {
-  const m = lire(CLE, {}) || {}, sc = m.jour && m.jour.date === cleJour(0) ? m.jour.scores : [];
+  const m = lire(CLE, {}) || {}, sc = estObjet(m.jour) && m.jour.date === (J.jourCle || cleJour(0)) && estObjet(m.jour.scores) ? listeDe(m.jour.scores[J.diff]) : [];
   panneau('<p class="sur">Défi du ' + dateLongue() + ' · <span class="ville">' + echapper(J.ville.nom) + '</span></p><h2>' + (gagne ? 'Défi réussi, ' + echapper(J.hero.perso.nom) + ' !' : J.coupable ? 'Attrapé par ' + echapper(J.coupable) + ' !' : 'Attrapé !') + '</h2>'
     + '<p>' + (gagne ? 'Règle du jour : ' + echapper(J.regle.nom) + '.' : 'Le défi du jour se rejoue autant de fois que tu veux : seul ton meilleur score compte.') + '</p>' + chiffres() + bilanHtml(J.bilan)
-    + (sc.length ? '<p class="sur">Le classement du jour</p>' + podium(sc, J.hero.perso.id, r => r.score.toLocaleString('fr-FR') + ' points' + (r.ok ? ', défi réussi' : '')) : '')
-    + '<div class="actions"><button class="bouton grand" data-action="rejouer">' + (gagne ? 'Rejouer le défi' : 'Réessayer') + '</button><button class="bouton second" data-action="quitter">Arrêter</button></div>');
+    + (sc.length ? '<p class="sur">Le classement du jour en ' + DIFFS[J.diff].nom.toLowerCase() + '</p>' + podium(sc, J.hero.perso.id, r => r.score.toLocaleString('fr-FR') + ' points' + (r.ok ? ', défi réussi' : '')) : '')
+    + '<div class="actions"><button class="bouton grand" data-action="rejouer">' + (gagne ? 'Rejouer le défi' : 'Réessayer') + '</button>' + BOUTON_BOUTIQUE + '<button class="bouton second" data-action="quitter">Arrêter</button></div>');
   if (gagne) son('etoile');
 }
 function afficherSurvie() {
-  const m = lire(CLE, {}) || {}, l = (m.survie && m.survie[J.diff]) || [], rang = l.findIndex(s => s.id === J.partieId) + 1;
+  const m = lire(CLE, {}) || {}, l = listeDe(m.survie && m.survie[J.diff]), rang = l.findIndex(s => s.id === J.partieId) + 1;
   panneau('<p class="sur">Survie à <span class="ville">' + echapper(J.ville.nom) + '</span></p><h2>Tu as tenu ' + dureeTxt(J.tVille) + ' !</h2>'
     + '<p>' + (rang === 1 ? 'C\'est le record de la famille en survie !' : rang ? 'Tu es ' + rang + 'e du classement de survie.' : 'Vague ' + J.vague + ' atteinte.') + (J.coupable ? ' Attrapé par ' + echapper(J.coupable) + '.' : '') + '</p>' + chiffres() + bilanHtml(J.bilan)
     + (l.length ? podium(l, null, r => dureeTxt(r.duree) + ', vague ' + r.vague + ', ' + r.score.toLocaleString('fr-FR') + ' points') : '')
-    + '<div class="actions"><button class="bouton grand" data-action="rejouer">Encore une !</button><button class="bouton second" data-action="quitter">Arrêter</button></div>');
+    + '<div class="actions"><button class="bouton grand" data-action="rejouer">Encore une !</button>' + BOUTON_BOUTIQUE + '<button class="bouton second" data-action="quitter">Arrêter</button></div>');
 }
 // Le tournoi : chacun son tour dans la même ville, puis le podium.
 function noterTournoi(gagne) {
   const t = J.tournoi; if (!t || t.res.some(r => r.pid === J.hero.perso.id)) return;
-  t.res.push({ pid: J.hero.perso.id, qui: J.hero.perso.nom, score: J.score, gagne, duree: Math.round(J.tVille || 0) });
+  t.res.push({ pid: J.hero.perso.id, qui: J.hero.perso.nom, score: J.score, gagne, duree: Math.round(J.tVille || 0), plats: J.stats.plats, livr: J.stats.livraisons, croques: J.stats.croques, oufs: J.stats.oufs });
 }
 function afficherTournoi() {
   const t = J.tournoi, moi = J.hero.perso, cl = t.res.slice().sort((a, b) => b.score - a.score), fini = t.res.length >= t.ids.length;
@@ -3279,18 +3450,21 @@ function afficherTournoi() {
       + '<div class="actions"><button class="bouton grand" data-action="tournoi-suite">Au tour de ' + echapper(suiv.nom) + ' !</button><button class="bouton second" data-action="quitter">Arrêter le tournoi</button></div>');
     return;
   }
-  // le vainqueur reçoit 60 pièces, une fois
-  const g = cl[0], exaequo = cl.length > 1 && cl[1].score === g.score;
+  // les premiers reçoivent 60 pièces, une fois ; à égalité, tous sont vainqueurs
+  const g = cl[0], gagnants = cl.filter(r => r.score === g.score), noms = gagnants.map(r => r.qui), plusieurs = gagnants.length > 1;
   if (!t.paye) {
-    t.paye = true;
-    const m = lire(CLE, {}) || {}, p = profilDans(m, g.pid);
-    p.pieces += 60; p.cumul.tournois = (p.cumul.tournois || 0) + 1;
-    if (!p.succes.tournoi1) { p.succes.tournoi1 = 1; p.pieces += 80; }
-    ecrire(CLE, m);
+    const m = lire(CLE, {}) || {};
+    t.neufs = [];
+    if (g.score > 0) for (const r of gagnants) { const p = profilDans(m, r.pid), prime = 60 + (p.succes.tournoi1 ? 0 : 40); if (!p.succes.tournoi1) t.neufs.push(r.qui); p.succes.tournoi1 = 1; p.cumul.tournois = (+p.cumul.tournois || 0) + 1; p.cumul.pieces = (+p.cumul.pieces || 0) + prime; p.pieces += prime; }
+    t.paye = ecrire(CLE, m);
   }
-  const pg = persoDe(g.pid);
-  panneau('<p class="sur">Tournoi de la famille · ' + echapper(J.ville.nom) + '</p><h2>' + (exaequo ? 'Égalité en tête !' : echapper(g.qui) + ' gagne le tournoi !') + '</h2>'
-    + '<p class="regle-jour">' + (pg ? '<img alt="" src="' + pg.url + '">' : '') + '<span><b>' + g.score.toLocaleString('fr-FR') + ' points.</b> ' + echapper(g.qui) + ' reçoit 60 pièces.</span></p>' + liste
+  // les distinctions : même le dernier au score peut en décrocher une
+  const titre = (k, nom, unite) => { const b = t.res.slice().sort((x, y) => (y[k] || 0) - (x[k] || 0))[0]; return b && b[k] > 0 ? nom + ' : ' + echapper(b.qui) + ' (' + b[k] + ' ' + unite + ')' : ''; };
+  const dist = [titre('plats', 'Le plus gros mangeur', 'plats'), titre('livr', 'Le meilleur livreur', 'livraisons'), titre('croques', 'Le croqueur de méchants', 'croqués'), titre('oufs', 'Le casse-cou', 'frôlés')].filter(Boolean);
+  const pg = persoDe(g.pid), ecrit = plusieurs ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+  panneau('<p class="sur">Tournoi de la famille · ' + echapper(J.ville.nom) + '</p><h2>' + (g.score <= 0 ? 'Égalité à zéro !' : plusieurs ? 'Égalité : ' + echapper(ecrit) + ' gagnent !' : echapper(g.qui) + ' gagne le tournoi !') + '</h2>'
+    + '<p class="regle-jour">' + (pg ? '<img alt="" src="' + pg.url + '">' : '') + '<span><b>' + g.score.toLocaleString('fr-FR') + ' points.</b> ' + (g.score <= 0 ? 'Personne n\'a marqué : pas de prime cette fois.' : (plusieurs ? 'Chacun reçoit 60 pièces.' : echapper(g.qui) + ' reçoit 60 pièces.') + ((t.neufs || []).length ? ' Trophée « Champion de la famille » pour ' + echapper(t.neufs.join(' et ')) + ' : 40 pièces de plus.' : '')) + '</span></p>' + liste
+    + (dist.length ? '<p class="astuce">' + dist.join(' · ') + '</p>' : '') + bilanHtml(J.bilan)
     + '<div class="actions"><button class="bouton grand" data-action="tournoi-revanche">La revanche !</button><button class="bouton second" data-action="quitter">Arrêter</button></div>');
   son('gagne');
 }
@@ -3298,16 +3472,17 @@ function pause() {
   if (J.etat !== 'jeu' && J.etat !== 'decompte') return;
   J.avantPause = J.etat; J.etat = 'pause'; majHud();
   const enCours = J.mode === 'tournee' ? '<ul class="defis">' + J.defis.map(d => { const ok = !!d.ok(Object.assign({}, J.stats, { duree: J.tVille })); return '<li class="' + (ok ? 'ok' : 'non') + '">' + ETOILE(ok) + echapper(d.txt) + '</li>'; }).join('') + '</ul>' : '';
-  panneau('<p class="sur">' + (J.mode === 'survie' ? 'Survie · vague ' + J.vague : J.mode === 'jour' ? 'Défi du jour' : J.mode === 'tournoi' ? 'Tournoi' : 'Niveau ' + J.niveau) + ' · ' + echapper(J.ville.nom) + '</p><h2>Pause</h2>' + enCours + chiffres() + '<div class="actions"><button class="bouton grand" data-action="reprendre">Reprendre</button><button class="bouton second" data-action="quitter">Quitter la partie</button></div>');
+  panneau('<p class="sur">' + (J.mode === 'survie' ? 'Survie · vague ' + J.vague : J.mode === 'jour' ? 'Défi du jour' : J.mode === 'tournoi' ? 'Tournoi' : 'Niveau ' + J.niveau) + ' · ' + echapper(J.ville.nom) + '</p><h2>Pause</h2>' + enCours + chiffres() + '<div class="actions"><button class="bouton grand" data-action="reprendre">Reprendre</button><button class="bouton second" data-action="quitter">' + (J.mode === 'tournoi' ? 'Arrêter le tournoi pour tout le monde' : 'Quitter la partie') + '</button></div>');
 }
 function echapper(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 $('#panneau').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-action]'); if (!b) return;
   const a = b.dataset.action; initSon();
+  if (a === 'boutique') { ouvrirFenetre('boutique'); return; }   // la boutique s'ouvre par-dessus, sans quitter la partie
   if (a === 'go') { fermerPanneau(); J.etat = 'decompte'; J.t = 1.8; J.dernierTic = 9; }
   else if (a === 'suite') { fermerPanneau(); J.niveau++; if (J.diff === 'mini' || J.diff === 'facile') J.vies = viesMax(); else if (J.diff === 'normal') J.vies = Math.min(viesMax(), J.vies + 1); preparerNiveau(); }
   else if (a === 'rejouer') { fermerPanneau(); if (J.mode !== 'tournee') J.sansIntro = true; nouvellePartie(J.mode === 'tournee' ? 1 : J.debut); }
-  else if (a === 'rejouer-ville') { fermerPanneau(); J.sansIntro = true; if (J.etat === 'gagne') { J.score = J.scoreEntree || 0; J.vies = J.viesEntree || DIFFS[J.diff].vies; preparerNiveau(); } else nouvellePartie(J.niveau); }
+  else if (a === 'rejouer-ville') { fermerPanneau(); J.sansIntro = true; if (J.etat === 'gagne') { J.score = J.scoreEntree || 0; J.vies = J.viesEntree || viesMax(); preparerNiveau(); } else nouvellePartie(J.niveau); }
   else if (a === 'reprendre') { fermerPanneau(); J.etat = J.avantPause || 'jeu'; }
   else if (a === 'tournoi-suite') { fermerPanneau(); const t = J.tournoi; J.heroId = t.ids[t.res.length]; nouvellePartie(J.depart); }
   else if (a === 'tournoi-revanche') { fermerPanneau(); J.tournoi = { ids: J.tournoi.ids, graine: 1 + ((Math.random() * 1e9) | 0), res: [] }; J.heroId = J.tournoi.ids[0]; nouvellePartie(J.depart); }
@@ -3357,9 +3532,17 @@ zone.addEventListener('pointermove', ev => {
   const dx = ev.clientX - doigt.x, dy = ev.clientY - doigt.y, seuil = 14;
   if (Math.abs(dx) < seuil && Math.abs(dy) < seuil) return;
   if (Math.abs(dx) > Math.abs(dy)) vouloir(Math.sign(dx), 0); else vouloir(0, Math.sign(dy));
-  doigt.x = ev.clientX; doigt.y = ev.clientY;
+  doigt.x = ev.clientX; doigt.y = ev.clientY; doigt.glisse = true;
 });
-const lacher = ev => { if (doigt && ev.pointerId === doigt.id) doigt = null; };
+const lacher = ev => {
+  if (!doigt || ev.pointerId !== doigt.id) return;
+  // un simple toucher, sans glisser : le héros part vers l'endroit touché (les petits tapotent plus qu'ils ne glissent)
+  if (!doigt.glisse && ev.type === 'pointerup' && J.hero && (J.etat === 'jeu' || J.etat === 'decompte')) {
+    const r = zone.getBoundingClientRect(), dx = ev.clientX - r.left - (posX(J.hero) + 0.5 - cam.x) * T, dy = ev.clientY - r.top - (posY(J.hero) + 0.5 - cam.y) * T;
+    if (Math.hypot(dx, dy) > T * 0.6) { if (Math.abs(dx) > Math.abs(dy)) vouloir(Math.sign(dx), 0); else vouloir(0, Math.sign(dy)); }
+  }
+  doigt = null;
+};
 zone.addEventListener('pointerup', lacher); zone.addEventListener('pointercancel', lacher);
 zone.addEventListener('touchmove', ev => { if ($('#panneau').hidden) ev.preventDefault(); }, { passive: false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else initSon(); });
@@ -3375,7 +3558,8 @@ function boucle(ts) {
   if (zone.hidden) { tourne = false; return; }
   const dt = Math.min(0.05, (ts - dernier) / 1000 || 0.016); dernier = ts;
   if (!J.manuel) pas(dt);
-  dessiner();
+  // derrière un panneau fixe (annonce, pause, fin de partie), la scène n'est repeinte qu'une fois : la tablette se repose
+  if (!((J.etat === 'intro' || J.etat === 'pause' || J.etat === 'perdu') && !$('#panneau').hidden) || J.repeindre) { dessiner(); J.repeindre = false; }
   // si l'appareil peine, on baisse la définition d'un cran (deux fois au plus)
   if (J.etat === 'jeu' && !J.manuel) { if (dt > 0.03) lent++; else lent = Math.max(0, lent - 1); if (lent > 90 && qualite > 0.62) { qualite *= 0.78; lent = 0; dimensionner(); } }
   requestAnimationFrame(boucle);
@@ -3389,9 +3573,9 @@ function afficherRecord() {
   const m = lire(CLE, {}) || {}, nomDiff = DIFFS[J.diff].nom.toLowerCase(), r = m.records && m.records[J.diff];
   // le classement change avec le jeu choisi : la tournée, la survie ou le défi du jour (toujours sur cet appareil)
   let l = [], titre = '', ligne = () => '';
-  if (J.mode === 'survie') { l = (m.survie && m.survie[J.diff]) || []; titre = 'Les rois de la survie en ' + nomDiff; ligne = s => dureeTxt(s.duree) + ', vague ' + s.vague + ', ' + s.score.toLocaleString('fr-FR') + ' points'; }
-  else if (J.mode === 'jour') { l = m.jour && m.jour.date === cleJour(0) ? m.jour.scores : []; titre = 'Le classement du défi du jour'; ligne = s => s.score.toLocaleString('fr-FR') + ' points' + (DIFFS[s.diff] ? ' en ' + DIFFS[s.diff].nom.toLowerCase() : '') + (s.ok ? ', défi réussi' : ''); }
-  else if (J.mode === 'tournee') { l = (m.scores && m.scores[J.diff]) || []; titre = 'Le classement de la famille en ' + nomDiff; ligne = s => s.score.toLocaleString('fr-FR') + ' points, ' + echapper(trajet(s)); }
+  if (J.mode === 'survie') { l = listeDe(m.survie && m.survie[J.diff]); titre = 'Les rois de la survie en ' + nomDiff; ligne = s => dureeTxt(s.duree) + ', vague ' + s.vague + ', ' + s.score.toLocaleString('fr-FR') + ' points'; }
+  else if (J.mode === 'jour') { l = estObjet(m.jour) && m.jour.date === cleJour(0) && estObjet(m.jour.scores) ? listeDe(m.jour.scores[J.diff]) : []; titre = 'Le classement du défi du jour en ' + nomDiff; ligne = s => s.score.toLocaleString('fr-FR') + ' points' + (s.ok ? ', défi réussi' : ''); }
+  else if (J.mode === 'tournee') { l = listeDe(m.scores && m.scores[J.diff]); titre = 'Le classement de la famille en ' + nomDiff; ligne = s => s.score.toLocaleString('fr-FR') + ' points, ' + echapper(trajet(s)); }
   $('#record').textContent = J.mode === 'tournee' && !l.length && r ? 'Record en ' + nomDiff + ' : ' + r.score.toLocaleString('fr-FR') + ' points, par ' + r.qui + '.' : '';
   $('#classement').innerHTML = l.map((s, i) => { const p = persoDe(s.pid); return '<li><span class="rang">' + (i + 1) + '</span>' + (p && p.url ? '<img alt="" src="' + p.url + '">' : '<span class="sans"></span>') + '<b>' + echapper(s.qui) + '</b><span>' + ligne(s) + '</span></li>'; }).join('');
   $('#bloc-classement').hidden = !l.length;
@@ -3432,12 +3616,13 @@ function afficherModes() {
     const dj = defiJour(), et = etape(dj.niveau), p = J.heroId && persoDe(J.heroId) ? profilDans(m, J.heroId) : null, fait = p && p.jour === dj.cle;
     const prime = p ? 40 + 10 * Math.min(6, p.jour === cleJour(-1) ? (p.serie || 0) : 0) : 40;
     h = '<div class="encart"><b>Défi du ' + dateLongue() + ' : <span class="ville">' + echapper(et.ville.nom) + '</span></b><span>Règle du jour : <b>' + echapper(dj.regle.nom) + '.</b> ' + echapper(dj.regle.desc) + '</span>'
-      + '<span class="petit">' + (fait ? 'Défi déjà réussi aujourd\'hui' + (p.serie > 1 ? ' : ' + p.serie + ' jours de suite' : '') + '. Tu peux le rejouer pour améliorer ton score.' : 'Réussis-le pour gagner ' + prime + ' pièces. Un défi réussi chaque jour fait monter la prime.') + '</span></div>';
+      + '<span class="petit">' + (fait ? 'Défi déjà réussi aujourd\'hui' + (p.serie > 1 ? ' : ' + p.serie + ' jours de suite' : '') + '. Tu peux le rejouer pour améliorer ton score.' : 'Réussis-le pour gagner ' + prime + ' pièces. Un défi réussi chaque jour fait monter la prime.') + '</span>'
+      + (p ? (q => '<span class="serie"><span class="pips">' + [1, 2, 3, 4, 5, 6, 7].map(j => '<i' + (j <= q ? ' class="on"' : '') + '></i>').join('') + '</span>' + (q ? q + ' jour' + (q > 1 ? 's' : '') + ' de suite' : 'Série à lancer') + '</span>')(p.jour === dj.cle || p.jour === cleJour(-1) ? Math.min(7, +p.serie || 0) : 0) : '') + '</div>';
   } else if (J.mode === 'tournoi') {
     const noms = J.selection.map(persoDe).filter(Boolean).map(p => p.nom);
     h = '<div class="encart"><b>Touche les joueurs dans l\'ordre de passage.</b><span>' + (noms.length ? 'Ordre : ' + echapper(noms.join(', ')) + '.' : 'Personne n\'est encore inscrit.') + (noms.length < 2 ? ' Il faut au moins 2 joueurs.' : '') + '</span><span class="petit">Tout le monde joue la même ville et le même labyrinthe, sans les atouts de la boutique. Le vainqueur gagne 60 pièces.</span></div>';
   } else if (J.mode === 'survie') {
-    const l = (m.survie && m.survie[J.diff]) || [];
+    const l = listeDe(m.survie && m.survie[J.diff]);
     h = '<div class="encart"><b>Une vague toutes les 30 secondes.</b><span>' + (l.length ? 'Record à battre : ' + dureeTxt(l[0].duree) + ', par ' + echapper(l[0].qui) + '.' : 'Personne n\'a encore joué en survie dans cette difficulté.') + '</span></div>';
   }
   $('#mode-detail').innerHTML = h;
@@ -3454,24 +3639,30 @@ $('#modes').addEventListener('click', ev => {
 // ---------- Le profil du joueur, la boutique, les trophées ----------
 function afficherProfil() {
   const bloc = $('#bloc-profil'), p0 = J.heroId && persoDe(J.heroId);
-  if (!p0) { bloc.hidden = true; return; }
-  const p = profil(p0.id), n = niveauDe(p.xp), x0 = xpNiveau(n), x1 = xpNiveau(n + 1);
-  bloc.hidden = false;
+  bloc.hidden = !p0; if (!p0) return;
+  const m = lire(CLE, {}) || {}, p = profilDans(m, p0.id), n = niveauDe(p.xp), x0 = xpNiveau(n), x1 = xpNiveau(n + 1);
   $('#profil-tete').src = p0.url; $('#profil-nom').textContent = p0.nom;
   $('#profil-rang').textContent = 'Niveau ' + n + ' · ' + rangDe(n);
   $('#profil-xp').style.width = Math.round(clamp((p.xp - x0) / (x1 - x0), 0, 1) * 100) + '%';
   $('#profil-pieces').innerHTML = PIECE + p.pieces.toLocaleString('fr-FR');
   $('#b-trophees').textContent = 'Trophées ' + SUCCES.filter(s => p.succes[s.id]).length + '/' + SUCCES.length;
+  $('#b-carnet').textContent = 'Carnet ' + (estObjet(p.carnet) ? TOUS_LIEUX.filter(l => p.carnet[l.nom]).length : 0) + '/' + TOUS_LIEUX.length;
+  // les trois missions du jour, avec où l'on en est
+  const ms = suiviMissions(p), jour = missionsDuJour(ms.date);
+  $('#profil-missions').innerHTML = '<b class="titre-missions">Missions du jour' + (ms.tout ? ' : toutes faites, bravo !' : '') + '</b>' + jour.map(q => {
+    const v = Math.min(q.n, +ms.v[q.k] || 0), ok = !!ms.fait[q.k];
+    return '<span class="mission' + (ok ? ' ok' : '') + '"><b>' + q.txt + '</b><span class="xp"><i style="width:' + Math.round(v / q.n * 100) + '%"></i></span><small>' + (ok ? 'Fait : 30 pièces gagnées' : v + ' sur ' + q.n + ' · 30 pièces') + '</small></span>';
+  }).join('');
 }
 let fenetreType = '';
 function ouvrirFenetre(type) {
   const p0 = persoDe(J.heroId); if (!p0) return;
   const f = $('#fenetre'), haut = f.hidden ? 0 : f.scrollTop, p = profil(p0.id), n = niveauDe(p.xp), c = p.cumul;
   fenetreType = type;
-  const titres = { boutique: 'La boutique de ' + p0.nom, trophees: 'Les trophées de ' + p0.nom, stats: 'Les chiffres de ' + p0.nom };
+  const titres = { boutique: 'La boutique de ' + p0.nom, trophees: 'Les trophées de ' + p0.nom, stats: 'Les chiffres de ' + p0.nom, carnet: 'Le carnet de tournée de ' + p0.nom };
   let h = '<h2>' + echapper(titres[type]) + '<span class="bourse">' + PIECE + p.pieces.toLocaleString('fr-FR') + '</span><button type="button" class="bouton second fermer" data-fermer>Fermer</button></h2>';
   if (type === 'boutique') {
-    h += '<p class="petit">Chaque ville rapporte des pièces : une pièce pour 100 points, plus les étoiles, les trophées et le défi du jour.</p><h3>Atouts</h3><div class="rayon">';
+    h += '<p class="petit">Chaque ville rapporte des pièces : une pièce pour 100 points (moins vite au-delà de 10 000), plus les étoiles, les missions du jour, les trophées et le défi du jour.</p><h3>Atouts</h3><div class="rayon">';
     for (const id of Object.keys(ATOUTS)) {
       const a = ATOUTS[id], niv = p.ach[id] || 0, max = a.prix.length;
       let pips = ''; for (let j = 0; j < max; j++) pips += '<i' + (j < niv ? ' class="on"' : '') + '></i>';
@@ -3496,10 +3687,14 @@ function ouvrirFenetre(type) {
         + (s.k && !ok ? '<span class="xp"><i style="width:' + Math.round(v / s.n * 100) + '%"></i></span><span>' + (s.temps ? dureeTxt(v) + ' sur ' + dureeTxt(s.n) : v.toLocaleString('fr-FR') + ' sur ' + s.n.toLocaleString('fr-FR')) + '</span>' : '')
         + '<span class="prix">' + PIECE + (ok ? 'Gagné : ' : '') + s.prix + '</span></div>';
     }).join('') + '</div>';
+  } else if (type === 'carnet') {
+    const ca = estObjet(p.carnet) ? p.carnet : {}, nb = TOUS_LIEUX.filter(l => ca[l.nom]).length;
+    h += '<p class="petit">' + nb + ' tampon' + (nb > 1 ? 's' : '') + ' sur ' + TOUS_LIEUX.length + '. Prends ou livre une commande dans un lieu pour gagner son tampon. Tous les lieux d\'une ville ne sortent pas à chaque partie.</p><div class="carnet">'
+      + VILLES.filter(v => LIEUX[v.nom]).map(v => '<div class="page"><div class="tete"><span class="ville">' + echapper(v.nom) + '</span></div>' + LIEUX[v.nom].map(l => '<span class="tampon' + (ca[l[0]] ? ' ok' : '') + '"><canvas width="88" height="88" data-picto="' + l[1] + '"' + (ca[l[0]] ? ' data-ok="1"' : '') + '></canvas>' + echapper(l[0]) + '</span>').join('') + '</div>').join('') + '</div>';
   } else {
     const t = c.temps || 0, temps = t >= 3600 ? Math.floor(t / 3600) + ' h ' + p2(Math.floor(t % 3600 / 60)) : Math.floor(t / 60) + ' min';
     const lignes = [['Niveau', n + ' · ' + rangDe(n)], ['Villes finies', c.villes], ['Étoiles gagnées', c.etoiles], ['Plats mangés', c.plats], ['Méchants croqués', c.croques], ['Commandes livrées', c.livraisons], ['Méchants assommés', c.assommes], ['Festins réussis', c.festins],
-    ['Chefs battus', c.boss], ['Objets ramassés', c.objets], ['Défis du jour réussis', c.jours], ['Tournois gagnés', c.tournois], ['Meilleur score', c.record], ['Record de survie', c.survie ? dureeTxt(c.survie) : 0], ['Temps de jeu', temps], ['Pièces gagnées', c.pieces]];
+    ['Chefs battus', c.boss], ['Objets ramassés', c.objets], ['Défis du jour réussis', c.jours], ['Tournois gagnés', c.tournois], ['Meilleur score', c.record], ['Record de survie', c.survie ? dureeTxt(c.survie) : 0], ['Temps de jeu', temps], ['Pièces gagnées', c.pieces], ['Tampons du carnet', c.tampons], ['Journées de missions complètes', c.missions]];
     h += '<div class="stats">' + lignes.map(q => '<div><b>' + (typeof q[1] === 'number' ? q[1].toLocaleString('fr-FR') : q[1] || 0) + '</b><span>' + q[0] + '</span></div>').join('') + '</div>';
   }
   $('#fenetre-boite').innerHTML = h; f.hidden = false; document.body.classList.add('fige'); f.scrollTop = haut;
@@ -3511,6 +3706,12 @@ function ouvrirFenetre(type) {
     k.lineWidth = R * 0.13; k.strokeStyle = '#ffd23f'; k.beginPath(); k.arc(0, 0, R * 0.935, 0, TAU); k.stroke();
     dessinChapeau(k, t.dataset.chapeau, R, 0.12); k.restore();
   }
+  for (const t of f.querySelectorAll('canvas[data-picto]')) {
+    const k = t.getContext('2d'), w = t.width, ok = !!t.dataset.ok;
+    k.fillStyle = ok ? '#c0392b' : '#cfc4a3'; disque(k, w / 2, w / 2, w * 0.46);
+    if (ok) { k.strokeStyle = '#fff8e6'; k.lineWidth = w * 0.035; k.setLineDash([w * 0.07, w * 0.05]); k.beginPath(); k.arc(w / 2, w / 2, w * 0.39, 0, TAU); k.stroke(); k.setLineDash([]); }
+    k.globalAlpha = ok ? 1 : 0.55; picto(k, t.dataset.picto, w / 2, w / 2, w * 0.25); k.globalAlpha = 1;
+  }
   for (const t of f.querySelectorAll('canvas[data-traine]')) {
     const k = t.getContext('2d'), w = t.width, id = t.dataset.traine, R = w * 0.2;
     for (let j = 0; j < 6; j++) {
@@ -3520,6 +3721,7 @@ function ouvrirFenetre(type) {
       else if (id === 'coeurs') { k.fillStyle = '#ff5f8a'; coeurTrace(k, x, y, u * 1.1); }
       else if (id === 'bulles') { k.strokeStyle = '#3ea8d8'; k.lineWidth = 3; k.beginPath(); k.arc(x, y, u * 1.3, 0, TAU); k.stroke(); }
       else if (id === 'flammes') { k.fillStyle = '#ff5a1f'; disque(k, x, y, u * 1.5); k.fillStyle = '#ffd23f'; disque(k, x, y, u * 0.8); }
+      else if (id === 'pieces') { k.fillStyle = '#ffc83d'; disque(k, x, y, u * 1.3); k.strokeStyle = '#b98a12'; k.lineWidth = 2.5; k.beginPath(); k.arc(x, y, u * 1.3, 0, TAU); k.stroke(); }
       else { k.strokeStyle = '#e6a400'; k.lineWidth = 4; k.lineJoin = 'miter'; k.beginPath(); k.moveTo(x - u * 0.5, y - u * 1.8); k.lineTo(x + u * 0.5, y - u * 0.3); k.lineTo(x - u * 0.5, y + u * 0.3); k.lineTo(x + u * 0.5, y + u * 1.8); k.stroke(); }
     }
     k.globalAlpha = 1; k.save(); k.translate(w * 0.76, w * 0.52);
@@ -3527,7 +3729,12 @@ function ouvrirFenetre(type) {
     k.lineWidth = R * 0.13; k.strokeStyle = '#ffd23f'; k.beginPath(); k.arc(0, 0, R * 0.935, 0, TAU); k.stroke(); k.restore();
   }
 }
-function fermerFenetre() { $('#fenetre').hidden = true; $('#fenetre-boite').innerHTML = ''; document.body.classList.remove('fige'); afficherProfil(); }
+function fermerFenetre() {
+  for (const t of $('#fenetre').querySelectorAll('canvas')) t.width = t.height = 1;   // on rend la mémoire des petites toiles
+  $('#fenetre').hidden = true; $('#fenetre-boite').innerHTML = ''; document.body.classList.remove('fige'); afficherProfil();
+  // boutique ouverte entre deux villes : la tenue change tout de suite, les atouts comptent dès la ville suivante
+  if (!zone.hidden && J.hero) { const pr = profil(J.heroId); if (J.mode !== 'tournoi') J.atouts = Object.assign({}, pr.ach); J.tenue = { chapeau: pr.chapeau || null, traine: pr.traine || null }; J.repeindre = true; }
+}
 $('#bloc-profil').addEventListener('click', ev => { const b = ev.target.closest('[data-fenetre]'); if (b) ouvrirFenetre(b.dataset.fenetre); });
 $('#fenetre').addEventListener('click', ev => {
   if (ev.target === $('#fenetre') || ev.target.closest('[data-fermer]')) { fermerFenetre(); return; }
@@ -3537,13 +3744,15 @@ $('#fenetre').addEventListener('click', ev => {
     const q = b.dataset.acheter.split(':'), t = q[0], id = q[1]; let prix = 0;
     if (t === 'a') { const a = ATOUTS[id], niv = p.ach[id] || 0; if (!a || niv >= a.prix.length) return; prix = a.prix[niv]; if (p.pieces < prix) return; p.ach[id] = niv + 1; }
     else { const o = (t === 'c' ? CHAPEAUX : TRAINEES)[id]; if (!o || !o.prix || p.poss[t + ':' + id]) return; prix = o.prix; if (p.pieces < prix) return; p.poss[t + ':' + id] = 1; if (t === 'c') p.chapeau = id; else p.traine = id; }
-    p.pieces -= prix; initSon(); son('piece');
+    p.pieces -= prix;
   } else {
     const q = b.dataset.porter.split(':'), t = q[0], id = q[1], o = (t === 'c' ? CHAPEAUX : TRAINEES)[id], cle = t === 'c' ? 'chapeau' : 'traine';
     if (!o || !(p.poss[t + ':' + id] || (o.niveau && n >= o.niveau))) return;
     p[cle] = p[cle] === id ? null : id;
   }
-  ecrire(CLE, m); ouvrirFenetre(fenetreType);
+  const garde = ecrire(CLE, m); if (garde && b.dataset.acheter) { initSon(); son('piece'); }
+  ouvrirFenetre(fenetreType);
+  if (!garde) { const q = document.createElement('p'); q.className = 'petit souci'; q.textContent = 'La tablette n\'a plus de place : ce choix n\'a pas pu être gardé.'; $('#fenetre-boite').insertBefore(q, $('#fenetre-boite').children[1] || null); }
 });
 window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
 $('#tournee').addEventListener('click', ev => { const b = ev.target.closest('[data-depart]'); if (!b) return; J.depart = +b.dataset.depart; afficherTournee(); });
@@ -3569,12 +3778,13 @@ function afficherCartes() {
 }
 $('#cartes').addEventListener('click', ev => {
   const ret = ev.target.closest('[data-retirer]');
-  if (ret) { ev.stopPropagation(); const id = ret.dataset.retirer; invites = invites.filter(p => p.id !== id); sauverInvites(); if (J.heroId === id) J.heroId = null; J.selection = J.selection.filter(x => x !== id); afficherCartes(); afficherModes(); return; }
+  if (ret) { ev.stopPropagation(); const id = ret.dataset.retirer; invites = invites.filter(p => p.id !== id); sauverInvites(); { const m = lire(CLE, {}) || {}; if (estObjet(m.profils) && m.profils[id]) { delete m.profils[id]; ecrire(CLE, m); } } if (J.heroId === id) J.heroId = null; J.selection = J.selection.filter(x => x !== id); afficherCartes(); afficherModes(); return; }
   if (ev.target.closest('#ouvrir-ajout')) { ouvrirAjout(); return; }
   const b = ev.target.closest('.carte[data-id]'); if (!b) return;
   if (J.mode === 'tournoi') { const id = b.dataset.id, k = J.selection.indexOf(id); if (k >= 0) J.selection.splice(k, 1); else if (J.selection.length < 6) J.selection.push(id); if (!J.heroId) J.heroId = id; afficherCartes(); afficherModes(); return; }
-  J.heroId = b.dataset.id; const m = lire(CLE, {}) || {}; m.qui = J.heroId; ecrire(CLE, m);
-  afficherCartes(); afficherModes();
+  J.heroId = b.dataset.id; const m = lire(CLE, {}) || {}; m.qui = J.heroId;
+  { const pd = profilDans(m, J.heroId).diff; if (pd && DIFFS[pd]) { J.diff = pd; m.diff = pd; } }   // chaque joueur retrouve sa difficulté
+  ecrire(CLE, m); afficherCartes(); afficherModes(); afficherDiffs(); afficherRecord();
 });
 function afficherDiffs() {
   const box = $('#diffs'); box.innerHTML = '';
@@ -3582,8 +3792,15 @@ function afficherDiffs() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'diff'; b.dataset.diff = k; b.setAttribute('aria-pressed', k === J.diff ? 'true' : 'false');
     b.innerHTML = '<b>' + DIFFS[k].nom + '</b><span>' + DIFFS[k].detail + '</span>'; box.appendChild(b);
   }
+  $('#b-diff').textContent = DIFFS[J.diff].nom;
 }
-$('#diffs').addEventListener('click', ev => { const b = ev.target.closest('.diff'); if (!b) return; J.diff = b.dataset.diff; const m = lire(CLE, {}) || {}; m.diff = J.diff; ecrire(CLE, m); afficherDiffs(); afficherRecord(); });
+function choisirDiff(k) {
+  if (!DIFFS[k]) return;
+  J.diff = k; const m = lire(CLE, {}) || {}; m.diff = k; if (J.heroId && persoDe(J.heroId)) profilDans(m, J.heroId).diff = k;
+  ecrire(CLE, m); afficherDiffs(); afficherRecord();
+}
+$('#diffs').addEventListener('click', ev => { const b = ev.target.closest('.diff'); if (b) choisirDiff(b.dataset.diff); });
+$('#b-diff').addEventListener('click', () => { const l = Object.keys(DIFFS); choisirDiff(l[(l.indexOf(J.diff) + 1) % l.length]); });
 $('#jouer').addEventListener('click', () => {
   if (J.mode === 'tournoi') {
     J.selection = J.selection.filter(persoDe); if (J.selection.length < 2) { afficherCartes(); return; }
@@ -3642,12 +3859,12 @@ if (memo.diff && DIFFS[memo.diff]) J.diff = memo.diff;
 if (memo.mode && MODES[memo.mode]) J.mode = memo.mode;
 invites = invites.filter(p => p && p.id && p.nom && POUVOIRS[p.pouvoir]).map(p => Object.assign({}, p, { invite: true }));
 Promise.all(tous().map(preparerPortrait)).then(() => {
-  if (memo.qui && persoDe(memo.qui)) J.heroId = memo.qui;
+  if (memo.qui && persoDe(memo.qui)) { J.heroId = memo.qui; const pd = profil(J.heroId).diff; if (pd && DIFFS[pd]) J.diff = pd; }
   afficherCartes(); afficherDiffs(); afficherRecord();
 });
 
 // Pour les essais : avancer le jeu à la main (un onglet en arrière-plan fige requestAnimationFrame).
-window.__sema = { profil, verser, defiJour, SUCCES, ATOUTS, CHAPEAUX, TRAINEES, TRAMS, MODES, ouvrirFenetre, fermerFenetre, nouvellePartie, majTram, prendreBonus, manger, creerLaby, afficherCartes, afficherRecord, gagner, niveauDe, J, DIFFS, POUVOIRS, THEMES, VILLES, LIEUX, ROT_HEROS, etape, roter, PERSOS, lancerMeteo, porteLieu, multi, chauffer, majHud, versCase, carteGuide, noterRecord, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
+window.__sema = { missionsDuJour, TOUS_LIEUX, choisirDiff, afficherProfil, frapperChef, majSurvie, profil, verser, defiJour, SUCCES, ATOUTS, CHAPEAUX, TRAINEES, TRAMS, MODES, ouvrirFenetre, fermerFenetre, nouvellePartie, majTram, prendreBonus, manger, creerLaby, afficherCartes, afficherRecord, gagner, niveauDe, J, DIFFS, POUVOIRS, THEMES, VILLES, LIEUX, ROT_HEROS, etape, roter, PERSOS, lancerMeteo, porteLieu, multi, chauffer, majHud, versCase, carteGuide, noterRecord, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
 })();
 
 </script>
