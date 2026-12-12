@@ -264,6 +264,8 @@ body.fige { overflow: hidden; }
 #fenetre .bouton.second { background: #dfd3b3; color: var(--encre); box-shadow: 0 4px 0 #b7a981; }
 .rayon { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
 .article { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 8px 12px; border-radius: 16px; background: #f1e6c8; text-align: center; border: 3px solid transparent; }
+.article .voix-tete { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; }
+.article .bouton.parle { background: #c0392b; color: #fff; }
 .article.porte { border-color: #2f8a5a; background: #e3f3d6; }
 .article canvas, .article .ico { width: 84px; height: 84px; display: block; }
 .article .ico svg { width: 100%; height: 100%; }
@@ -349,6 +351,9 @@ html { scroll-padding-bottom: 130px; }
 .carnet .tampon canvas { width: 56px; height: 56px; }
 .carnet .tampon.ok { color: #24423a; font-weight: 500; }
 .carnet .tampon.ok canvas { transform: rotate(-8deg); }
+@media (max-width: 430px) { .hud { gap: 4px; padding-left: 4px; padding-right: 4px; } .hud .bloc { padding: 4px 6px; gap: 5px; } #hud-tete { width: 32px; height: 32px; } .hud #hud-multi { font-size: 1.05rem; min-width: 0; } .hud .etq { letter-spacing: .04em; font-size: .62rem; } .hud b { font-size: 1rem; } #hud-defis .etoile { width: 12px; height: 12px; } .hud .rond { width: 32px; height: 32px; } }
+@media (max-width: 385px) { #hud-tete { display: none; } }
+@media (max-width: 345px) { #hud-defis { display: none; } }
 @media (max-width: 560px) { #b-diff { padding: 8px 12px; font-size: .92rem; } #hud-defis .etoile { width: 14px; height: 14px; } .carnet .tampon { width: 76px; } }
 /* Les quatre frères et sœurs restent sur la même ligne : cartes plus petites sur tablette, serrées sur téléphone. */
 @media (max-width: 960px) {
@@ -414,6 +419,7 @@ html { scroll-padding-bottom: 130px; }
         <button type="button" class="bouton second" data-fenetre="trophees" id="b-trophees">Trophées</button>
         <button type="button" class="bouton second" data-fenetre="carnet" id="b-carnet">Carnet</button>
         <button type="button" class="bouton second" data-fenetre="stats">Mes chiffres</button>
+        <button type="button" class="bouton second" data-fenetre="voix">Voix</button>
       </div>
       <div class="missions" id="profil-missions"></div>
     </div>
@@ -440,7 +446,7 @@ html { scroll-padding-bottom: 130px; }
     <h2 id="titre-classement">Le classement de la famille</h2>
     <ol id="classement"></ol>
   </section>
-  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran (toucher l'écran du côté où tu veux aller marche aussi). Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi. Le bouton du son a trois positions : avec musique, sans musique, silence. Les pièces, les achats et les trophées sont gardés sur cet appareil.</p>
+  <p class="aide">Pour bouger : les flèches du clavier, ou glisse ton doigt sur l'écran (toucher l'écran du côté où tu veux aller marche aussi). Attrape une couronne et c'est toi qui cours après les méchants. En mangeant, tu remplis la jauge du bouton BURP : appuie dessus (ou sur la barre d'espace) et ton gros rot assomme les méchants autour de toi. Le bouton du son a trois positions : avec musique, sans musique, silence. Les pièces, les achats et les trophées sont gardés sur cet appareil. De temps en temps, l'Éclair Masqué traverse la ville à toute vitesse : quitte sa ligne, ou rote quand il passe pour l'arrêter. Avec le bouton Voix, chacun peut enregistrer le cri de son personnage.</p>
 </main>
 <div id="fenetre" hidden><div class="boite" id="fenetre-boite"></div></div>
 
@@ -536,8 +542,8 @@ const CONNUS = {
   yassin: { nom: 'Yassin', couleur: '#b5651d', pouvoir: 'pleurs', famille: 1 },
   abdallah: { nom: 'Abd Allah', couleur: '#22a95c', pouvoir: 'glace', famille: 2 },
   ali: { nom: 'Ali', couleur: '#e2574c', pouvoir: 'bombe', famille: 2 },
-  maryam: { nom: 'Maryam', couleur: '#d95fb0', pouvoir: 'cache', famille: 2 },
   ayoub: { nom: 'Ayoub', couleur: '#4a5fd0', pouvoir: 'turbo', famille: 2 },
+  maryam: { nom: 'Maryam', couleur: '#d95fb0', pouvoir: 'cache', famille: 2 },
   fares: { nom: 'Fares', couleur: '#8ac926', pouvoir: 'turbo', famille: 3 },
   liyana: { nom: 'Liyana', couleur: '#ff6fb1', pouvoir: 'vertige', famille: 3 },
   rourou: { nom: 'Rourou', couleur: '#00a6d6', pouvoir: 'teleport', famille: 3 },
@@ -624,7 +630,7 @@ const sprites = { miam: [], couronne: null, cadeau: null, coeur: null, piment: n
 let AC = null;
 const memo = lire(CLE, {}) || {};
 let sonOn = memo.son !== false;
-function initSon() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state !== 'running') { try { const r = AC.resume(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
+function initSon() { amorcerVoix(); if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state !== 'running') { try { const r = AC.resume(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } }
 // Musique et bruitages passent par le même limiteur doux : ensemble, ils ne saturent pas.
 let SORTIE = null;
 function sortie() {
@@ -697,7 +703,8 @@ const SONS = {
   tram() { note(1568, 0, 0.16, 'sine', 0.09); note(1245, 0.17, 0.22, 'sine', 0.09); },
   bouclier() { note(880, 0, 0.2, 'triangle', 0.08, 220); bruit(0.2, 0.08, 1800); },
   piece() { note(1568, 0, 0.07, 'square', 0.05); note(2093, 0.07, 0.14, 'square', 0.05); },
-  aimant() { note(300, 0, 0.3, 'sine', 0.08, 1200); }
+  aimant() { note(300, 0, 0.3, 'sine', 0.08, 1200); },
+  masque() { [220, 330, 220, 440].forEach((f, i) => note(f, i * 0.13, 0.12, 'sawtooth', 0.06)); bruit(0.6, 0.05, 2400); }
 };
 function son(n) { if (SONS[n]) SONS[n](); }
 
@@ -1571,6 +1578,7 @@ function alerte(txt, cls) {
   if (!a.hidden && age < 1400 && !J.manuel) { tAlerteSuite = setTimeout(() => { if (!zone.hidden) alerte(txt, cls); }, 1400 - age); return; }
   debutAlerte = Date.now();
   a.textContent = txt; a.className = cls || ''; a.hidden = false;
+  if (J.etat === 'jeu') dire(txt, { rate: 1.18, vol: 0.85, prio: cls === 'pointe' });
   a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';
   clearTimeout(tAlerte); tAlerte = setTimeout(() => { a.hidden = true; }, 3400);
 }
@@ -1684,6 +1692,8 @@ const SUCCES = [
   { id: 'triple', nom: 'Triple BURP', desc: 'Assomme 3 méchants d\'un seul rot', prix: 50 },
   { id: 'combo4', nom: 'Grand ménage', desc: 'Croque 4 méchants sous une seule couronne', prix: 80 },
   { id: 'paris', nom: 'Paris est à moi', desc: 'Finis la ville de Paris', prix: 200 },
+  { id: 'demasque', nom: 'Démasqué !', desc: 'Arrête l\'Éclair Masqué avec ton rot ou une couronne', prix: 80 },
+  { id: 'renfort', nom: 'Esprit de famille', desc: 'Reçois l\'aide d\'un frère, d\'une sœur ou d\'un cousin', prix: 30 },
   { id: 'carnet1', nom: 'Habitué du quartier', desc: 'Récolte 10 tampons dans ton carnet de tournée', k: 'tampons', n: 10, prix: 60 },
   { id: 'carnet2', nom: 'Guide du 93', desc: 'Récolte 25 tampons dans ton carnet de tournée', k: 'tampons', n: 25, prix: 150 },
   { id: 'carnet3', nom: 'Carnet complet', desc: 'Récolte tous les tampons du carnet de tournée', k: 'tampons', n: TOUS_LIEUX.length, prix: 300 },
@@ -2213,6 +2223,7 @@ function preparerNiveau() {
   J.fievre = 0; J.festin = null; J.festinArme = true; J.final = false; J.tDefi = 1; J.defisVus = [false, false]; J.tSerie = 0; J.stress = 0; J.tVille = 0; J.pointe = false; J.meteo = null; J.tMeteo = J.cfg.gapMeteo * (0.7 + Math.random() * 0.4); J.cadeaux = []; J.eclairs = []; J.foudre = null; J.flash = 0;
   J.defis = J.mode === 'tournee' ? defisDuNiveau() : []; J.etoiles = 0;
   J.tram = L.tram ? { y: L.tram.y, ligne, etat: 'attente', t: 12 + Math.random() * 8, x: 0, dir: 1, v: 0, vu: false, bip: 0 } : null;
+  J.masque = { etat: 'attente', t: (J.diff === 'mini' ? 34 : 22) + Math.random() * 14 }; J.renfort = null; J.renfortDonne = false;
   J.amb = []; for (let i = 0; i < 26; i++) J.amb.push({ x: Math.random(), y: Math.random(), k: 0.6 + Math.random() * 0.8, ph: Math.random() * 6 });
   particules = [];
   placer();
@@ -2233,6 +2244,8 @@ function placer() {
   J.tirs = []; J.leurres = []; J.flaques = []; J.ondes = []; J.bombes = []; J.nuages = []; J.secousse = 0;
   J.peur = 0; J.combo = 0; J.cleJ = -1; J.verrou = -1; J.piste = []; J.tAnnonce = 3; J.tGag = 4; J.gelImpact = 0; J.eclairs = []; J.foudre = null; majDistances();
   if (J.tram && J.tram.etat !== 'attente') { J.tram.etat = 'attente'; J.tram.t = 8 + Math.random() * 6; }
+  if (J.masque && J.masque.etat !== 'attente') { J.masque.etat = 'attente'; J.masque.t = 12 + Math.random() * 8; }
+  J.renfort = null;
 }
 // Distances au joueur, recalculées quand il change de case ; les autres cartes de distances sont gardées jusque-là.
 function majDistances() { const h = J.hero, k = idx(h.tx, h.ty); if (k !== J.cleJ) { J.cleJ = k; J.dJ = bfs(k); J.cartes = {}; } }
@@ -2335,7 +2348,7 @@ function annulerPouvoir(e) {
   e.fige = false; e.offx = e.offy = e.haut = 0; e.traine = [];
 }
 function finPouvoir(e, cd) { const pv = e.pv; pv.phase = null; pv.cd = cd * J.cfg.cdMul * (0.85 + Math.random() * 0.3) * (e.chef ? 0.6 : 1); e.fige = false; e.offx = e.offy = e.haut = 0; e.traine = []; }
-function crier(e, txt) { e.bulle = { txt: txt || POUVOIRS[e.pv.id].cri, t: 1.3 }; }
+function crier(e, txt, fort) { const q = txt || POUVOIRS[e.pv.id].cri; e.bulle = { txt: q, t: 1.3 }; if (J.hero && Math.hypot(posX(e) - posX(J.hero), posY(e) - posY(J.hero)) < 9) parler(e.perso, q, fort); }
 // Pas plus de cfg.maxPouv pouvoirs en même temps (tirs et pétards compris), et un temps mort entre deux annonces.
 function pret(pv) {
   if (pv.cd > 0 || J.tAnnonce > 0) return false;
@@ -2345,7 +2358,7 @@ function pret(pv) {
   for (const e of J.ennemis) if (e.pv.phase) n++;
   return n < J.cfg.maxPouv;
 }
-function annoncer(e, t, sonNom, txt) { const pv = e.pv; pv.phase = 'annonce'; pv.t = t; J.tAnnonce = J.cfg.ecart; crier(e, txt); if (sonNom) son(sonNom); }
+function annoncer(e, t, sonNom, txt) { const pv = e.pv; pv.phase = 'annonce'; pv.t = t; J.tAnnonce = J.cfg.ecart; crier(e, txt, true); if (sonNom) son(sonNom); }
 // Le nuage d'un prout : il s'étale dans les couloirs autour de la case.
 function lacherNuage(x, y, portee, duree) {
   const vus = {}, file = [[x, y, 0]]; vus[idx(x, y)] = 1;
@@ -2383,6 +2396,7 @@ function roter() {
   texte(n >= 3 ? 'TRIPLE BUUURP !' : n === 2 ? 'DOUBLE BUUURP !' : 'BUUURP !', hx, hy - 0.6, '#c8f56a');
   J.stats.assommes += n; if (n >= 3) exploit('triple');
   if (n) { gain(50 * n * multi() * (rh.double ? 2 : 1), hx, hy, '#c8f56a'); chauffer(6 * n); J.jauge = Math.min(0.36, n * 0.12); }   // un rot qui touche se recharge un peu
+  { const k = J.masque; if (k && k.etat === 'passe' && k.x != null && Math.hypot(k.x - hx, k.y - hy) <= portee + 0.6) demasquer(); }
   if (rh.vite) h.piment = Math.max(h.piment, rh.vite);
   if (rh.abri) h.invul = Math.max(h.invul, rh.abri);
   const loin = o => Math.hypot(o.x - hx, o.y - hy) > portee;
@@ -2702,6 +2716,8 @@ function apresTouche() {
     if (cand.length && J.restants > 3) { const i = au(cand); J.items[i] = 2; J.restants--; J.total--; J.aideDonnee = true; texte('Un coup de pouce !', i % L.W, ((i / L.W) | 0) - 0.4, '#ffd23f'); etincelles(i % L.W, (i / L.W) | 0, '#ffd23f', 16); }
   }
   J.etat = 'decompte'; J.t = 1.5; J.dernierTic = 9;
+  // dernière vie : la famille vient à la rescousse, une fois par ville
+  if (J.vies === 1 && !J.renfortDonne) { J.renfortDonne = true; appelerRenfort(); if (J.renfort) { J.renfort.t += 5; J.renfort.max += 5; } }
 }
 
 function pas(dt) {
@@ -2755,7 +2771,7 @@ function pas(dt) {
     const f = J.flaques[i]; f.t -= dt; if (f.t <= 0) { J.flaques.splice(i, 1); continue; }
     if (Math.abs(posX(h) - f.x) < 0.5 && Math.abs(posY(h) - f.y) < 0.5) ralentir(1.2, 'Ça glisse !');
   }
-  majCommande(dt); majMeteo(dt); majTram(dt); if (J.mode === 'survie' && J.etat === 'jeu') majSurvie(dt);
+  majCommande(dt); majMeteo(dt); majTram(dt); majMasque(dt); majRenfort(dt); if (J.mode === 'survie' && J.etat === 'jeu') majSurvie(dt);
   if (J.etat !== 'jeu') return;
   // nuages de prout : le joueur y avance au ralenti, les autres méchants aussi
   for (let i = J.nuages.length - 1; i >= 0; i--) {
@@ -2850,7 +2866,7 @@ function pas(dt) {
 function gagner() {
   J.etat = 'gagne'; J.t = 2.2; J.score += 500 * Math.max(1, J.niveau - (J.debut || 1) + 1); son('gagne');   // 500 points par ville faite dans la partie
   J.tirs = []; J.bombes = []; J.leurres = []; J.flaques = []; J.nuages = []; J.guide = null; J.guideCmd = null; J.meteo = null; J.eclairs = []; J.cadeaux = []; J.flash = 0; J.foudre = null; J.festin = null;
-  J.stats.duree = J.tVille; if (J.tram) J.tram.etat = 'attente';
+  J.stats.duree = J.tVille; if (J.tram) J.tram.etat = 'attente'; if (J.masque) J.masque.etat = 'attente'; J.renfort = null; if (mesVoix[J.heroId] && voixOn) jouerVoix(J.heroId);
   if (J.mode === 'tournee') noterEtoiles(); else { J.etoilesTot = J.etoilesAvant = 0; J.acquis = [false, false]; }
   if (!J.stats.pertes && (J.diff === 'normal' || J.diff === 'difficile')) exploit('intouchable');
   if (J.tVille < 110 && (J.diff === 'normal' || J.diff === 'difficile')) exploit('eclair');
@@ -3085,6 +3101,7 @@ function dessiner() {
       c.beginPath(); c.moveTo(ex + pv.dir.x * S * 0.6, ey + pv.dir.y * S * 0.6); c.lineTo(ex + pv.dir.x * S * len, ey + pv.dir.y * S * len); c.stroke(); c.setLineDash([]);
     }
   }
+  dessinerLigneMasque(x0, x1, y0, y1, t);
   // personnages, du haut vers le bas
   const h = J.hero, liste = J.ennemis.concat(J.leurres, [h]).sort((a, b) => posY(a) - posY(b));
   for (const e of liste) {
@@ -3194,7 +3211,7 @@ function dessiner() {
       const d = S * 0.2, nc = e.chef.max || 3, yc = Math.max(oy + 104 * dpr, py - S * 3.15); for (let j = 0; j < nc; j++) { c.globalAlpha = j < e.chef.pv ? 1 : 0.25; c.drawImage(sprites.coeur, px + (j - (nc - 1) / 2) * S * 0.46 - d, yc - d, d * 2, d * 2); } c.globalAlpha = 1;
     }
   }
-  dessinerTram(t);
+  dessinerTram(t); dessinerRenfort(t); dessinerMasque(t);
   // nuages de prout, par-dessus les personnages
   for (const n of J.nuages) {
     if (n.x < x0 - 1 || n.x > x1 + 1 || n.y < y0 - 1 || n.y > y1 + 1) continue;
@@ -3256,6 +3273,8 @@ function dessiner() {
   }
   c.globalAlpha = 1;
   const hautBulle = oy + (vw < 560 ? 92 : 70) * dpr;
+  if (J.renfort && J.renfort.bulle > 0) bulle(J.renfort.x * S + m, J.renfort.y * S + m, 'J\'arrive !', hautBulle);
+  if (J.masque && J.masque.etat === 'passe' && J.masque.x != null) bulle(J.masque.x * S + m, J.masque.y * S + m, J.masque.cri, hautBulle);
   for (const e of J.ennemis) if (e.bulle && e.etat !== 'maison' && posX(e) > x0 - 2 && posX(e) < x1 + 2 && posY(e) > y0 - 2 && posY(e) < y1 + 3) bulle(posX(e) * S + m, (posY(e) - (e.haut || 0)) * S + m, e.bulle.txt, hautBulle);
   if (J.foudre) {
     // l'éclair, du haut de l'écran jusqu'à la case
@@ -3302,6 +3321,7 @@ function dessinerCarte() {
   { const cm = J.cmd; if (cm && cm.etat !== 'attente') { const but = cm.etat === 'prete' ? cm.de : cm.vers; k.fillStyle = cm.etat === 'prete' ? '#ffd23f' : '#7bd65a'; if (Math.floor(J.temps * 4) % 2) k.fillRect((but.x0 + 0.5) * u, (but.y0 + 0.5) * u, 4 * u, 2 * u); } }
   if (J.tram && J.tram.etat !== 'attente' && Math.floor(J.temps * 5) % 2) { k.fillStyle = 'rgba(255,70,60,.75)'; k.fillRect(0, (J.tram.y + 0.1) * u, L.W * u, 0.8 * u); }
   if (!(J.meteo && J.meteo.type === 'brouillard')) for (const e of J.ennemis) { if (e.etat === 'retour' || e.vaincu || (e.pv.id === 'cache' && e.pv.phase === 'actif')) continue; k.fillStyle = e.etat === 'peur' ? '#bcd6ff' : e.perso.couleur; disque(k, (posX(e) + 0.5) * u, (posY(e) + 0.5) * u, u * 1.0); }
+  if (J.masque && J.masque.etat === 'passe' && J.masque.x != null) { k.fillStyle = '#c9a7ff'; disque(k, (J.masque.x + 0.5) * u, (J.masque.y + 0.5) * u, u * 1.4); }
   k.fillStyle = '#ffffff'; disque(k, (posX(J.hero) + 0.5) * u, (posY(J.hero) + 0.5) * u, u * 1.25);
   k.strokeStyle = 'rgba(255,255,255,.7)'; k.lineWidth = d; k.strokeRect(cam.x * u, cam.y * u, cv.width / S * u, cv.height / S * u);
 }
@@ -3501,7 +3521,7 @@ function afficherTournoi() {
 }
 function pause() {
   if (J.etat !== 'jeu' && J.etat !== 'decompte') return;
-  J.avantPause = J.etat; J.etat = 'pause'; majHud();
+  J.avantPause = J.etat; J.etat = 'pause'; taire(); majHud();
   const enCours = J.mode === 'tournee' ? '<ul class="defis">' + J.defis.map(d => { const ok = !!d.ok(Object.assign({}, J.stats, { duree: J.tVille })); return '<li class="' + (ok ? 'ok' : 'non') + '">' + ETOILE(ok) + echapper(d.txt) + '</li>'; }).join('') + '</ul>' : '';
   panneau('<p class="sur">' + (J.mode === 'survie' ? 'Survie · vague ' + J.vague : J.mode === 'jour' ? 'Défi du jour' : J.mode === 'tournoi' ? 'Tournoi' : 'Niveau ' + J.niveau) + ' · ' + echapper(J.ville.nom) + '</p><h2>Pause</h2>' + enCours + chiffres() + '<div class="actions"><button class="bouton grand" data-action="reprendre">Reprendre</button><button class="bouton second" data-action="quitter">' + (J.mode === 'tournoi' ? 'Arrêter le tournoi pour tout le monde' : 'Quitter la partie') + '</button></div>');
 }
@@ -3520,6 +3540,7 @@ $('#panneau').addEventListener('click', ev => {
   else if (a === 'quitter') { if (J.etat === 'pause') verser(false); if (J.score > 0 && J.mode === 'tournee') noterRecord(); fermerPanneau(); quitter(); }
 });
 function quitter() {
+  taire();
   J.etat = 'choix'; zone.hidden = true; $('#choix').hidden = false; document.body.classList.remove('en-jeu'); $('#alerte').hidden = true; $('#infos').hidden = true;
   try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { }
   if (J.tournoi) { J.heroId = J.moi && persoDe(J.moi) ? J.moi : J.tournoi.ids[0]; J.tournoi = null; }
@@ -3667,6 +3688,204 @@ $('#modes').addEventListener('click', ev => {
   afficherCartes(); afficherRecord();
 });
 
+// ---------- Version 7.4 : les voix ----------
+// Deux sortes de voix : celles qu'on enregistre au studio (elles restent sur l'appareil), et la voix française de l'appareil.
+// Seules les voix installées sur l'appareil servent : aucun texte ne part sur Internet.
+const CLE_VOIX = 'sema-voix';
+let voixOn = memo.voix !== false, voixFr = null, voixAmorce = false, tVoix = 0;
+let mesVoix = lire(CLE_VOIX, {}); if (!estObjet(mesVoix)) mesVoix = {};
+const tampons = {}, SYNTH = window.speechSynthesis || null;
+function chercherVoix() { try { const l = SYNTH.getVoices().filter(v => /^fr/i.test(v.lang) && v.localService); voixFr = l.find(v => /fr.FR/i.test(v.lang)) || l[0] || null; } catch (e) { voixFr = null; } }
+if (SYNTH) { chercherVoix(); try { SYNTH.addEventListener('voiceschanged', chercherVoix); } catch (e) { SYNTH.onvoiceschanged = chercherVoix; } }
+// une tablette ne laisse parler une page qu'après un premier toucher
+function amorcerVoix() { if (voixAmorce || !SYNTH) return; voixAmorce = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SYNTH.speak(u); } catch (e) { } }
+function taire() { try { if (SYNTH) SYNTH.cancel(); } catch (e) { } }
+function timbre(p) { let n = 0; for (const ch of p.id) n = (n * 31 + ch.charCodeAt(0)) % 97; return { pitch: 1.25 + (n % 8) * 0.09, rate: 1.08 + (n % 5) * 0.06 }; }
+// prio : coupe la parole ; sinon on se tait si quelqu'un parle déjà
+function dire(txt, o) {
+  if (!sonOn || !voixOn || !SYNTH || !voixFr || J.muet) return false;
+  o = o || {};
+  const propre = String(txt).replace(/[…:]/g, ',').replace(/\+/g, 'plus ').trim(); if (!propre) return false;
+  try {
+    if (SYNTH.speaking || SYNTH.pending) { if (!o.prio) return false; SYNTH.cancel(); }
+    const u = new SpeechSynthesisUtterance(propre); u.voice = voixFr; u.lang = voixFr.lang; u.pitch = o.pitch || 1; u.rate = o.rate || 1.12; u.volume = o.vol || 0.9;
+    SYNTH.speak(u); return true;
+  } catch (e) { return false; }
+}
+function jouerVoix(id) {
+  const src = mesVoix[id]; if (!src || !AC || !sonOn) return false;
+  const lancer = b => { try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; g.gain.value = 1.5; s.connect(g); g.connect(sortie()); s.start(); } catch (e) { } };
+  if (tampons[id]) { lancer(tampons[id]); return true; }
+  try {
+    const brut = atob(src.slice(src.indexOf(',') + 1)), o = new Uint8Array(brut.length); for (let i = 0; i < brut.length; i++) o[i] = brut.charCodeAt(i);
+    AC.decodeAudioData(o.buffer, b => { tampons[id] = b; lancer(b); }, () => { });
+  } catch (e) { return false; }
+  return true;
+}
+// Un personnage parle : sa vraie voix si elle est enregistrée, sinon celle de l'appareil. On laisse souffler entre deux répliques.
+function parler(p, txt, fort) {
+  if (!voixOn || !sonOn || J.muet) return;
+  const t = Date.now(); if (t - tVoix < (fort ? 900 : 2600)) return;
+  if (fort && mesVoix[p.id] && jouerVoix(p.id)) { tVoix = t; return; }
+  const v = timbre(p); if (dire(txt, { pitch: v.pitch, rate: v.rate, vol: fort ? 0.95 : 0.7 })) tVoix = t;
+}
+let enreg = null;
+function enregistrerVoix(id) {
+  const avis = txt => { const z = $('#voix-avis'); if (z) z.textContent = txt; };
+  if (enreg) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { avis('Le micro n\'est pas disponible ici. Ouvre le jeu depuis sa page Internet, dans Safari ou Chrome.'); return; }
+  enreg = { id }; avis('Autorise le micro, puis parle.');
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(flux => {
+    const fin = () => flux.getTracks().forEach(q => q.stop());
+    let r; try { r = new MediaRecorder(flux, { audioBitsPerSecond: 32000 }); } catch (e) { try { r = new MediaRecorder(flux); } catch (e2) { fin(); enreg = null; avis('Ce navigateur ne sait pas enregistrer.'); return; } }
+    const bouts = [];
+    r.ondataavailable = ev => { if (ev.data && ev.data.size) bouts.push(ev.data); };
+    r.onstop = () => {
+      fin(); enreg = null;
+      const b = new Blob(bouts, { type: r.mimeType || 'audio/webm' }), l = new FileReader();
+      l.onload = () => {
+        const avant = mesVoix[id]; mesVoix[id] = l.result; delete tampons[id];
+        const garde = ecrire(CLE_VOIX, mesVoix); if (!garde) { if (avant) mesVoix[id] = avant; else delete mesVoix[id]; }
+        if (fenetreType === 'voix' && !$('#fenetre').hidden) { ouvrirFenetre('voix'); avis(garde ? 'C\'est enregistré !' : 'La tablette n\'a plus de place pour cette voix.'); }
+        if (garde) { initSon(); jouerVoix(id); }
+      };
+      l.readAsDataURL(b);
+    };
+    r.start();
+    const bt = $('#fenetre').querySelector('[data-enreg="' + id + '"]'); if (bt) { bt.textContent = 'Parle !'; bt.classList.add('parle'); }
+    avis('Parle maintenant, tu as deux secondes et demie.');
+    setTimeout(() => { try { r.stop(); } catch (e) { fin(); enreg = null; } }, 2500);
+  }).catch(() => { enreg = null; avis('Le micro a été refusé. Un parent peut l\'autoriser dans les réglages du navigateur.'); });
+}
+function pageVoix() {
+  return '<p class="petit">Enregistre ta voix : on l\'entendra quand ton personnage lance son pouvoir. Les voix restent sur cet appareil, elles ne partent nulle part.</p>'
+    + '<p><button type="button" class="bouton' + (voixOn ? '' : ' second') + '" data-voix-bascule>' + (voixOn ? 'Voix : activées' : 'Voix : coupées') + '</button></p><p class="petit" id="voix-avis" role="status"></p><div class="rayon">'
+    + tous().map(p => '<div class="article' + (mesVoix[p.id] ? ' porte' : '') + '"><img class="voix-tete" alt="" src="' + p.url + '"><b>' + echapper(p.nom) + '</b><button type="button" class="bouton" data-enreg="' + p.id + '">' + (mesVoix[p.id] ? 'Refaire' : 'Enregistrer') + '</button>'
+      + (mesVoix[p.id] ? '<button type="button" class="bouton second" data-ecouter="' + p.id + '">Écouter</button><button type="button" class="bouton second" data-effacer="' + p.id + '">Effacer</button>' : '') + '</div>').join('') + '</div>';
+}
+
+// ---------- Version 7.4 : l'Éclair Masqué, le méchant surprise ----------
+// De temps en temps, il traverse la ville en ligne droite, par-dessus les murs, et lâche des pouvoirs au passage. Il ne prend jamais de vie :
+// s'il te touche, il te vole ton rot. Un rot bien placé (ou une couronne) l'arrête : on gagne des pièces et un renfort de la famille.
+const MASQUE = { nom: 'l\'Éclair Masqué', couleur: '#7a3cf0' };
+const MASQUE_CRIS = ['Trop lent !', 'Zioum !', 'Attrape-moi si tu peux !', 'Qui suis-je ?', 'Salut les escargots !'];
+const delaiMasque = () => (J.diff === 'mini' ? 50 : J.diff === 'facile' ? 42 : 32) + Math.random() * 18;
+function majMasque(dt) {
+  const k = J.masque, h = J.hero; if (!k) return;
+  k.t -= dt;
+  if (k.etat === 'attente') {
+    if (k.t > 0) return;
+    if (J.tram && J.tram.etat !== 'attente') { k.t = 4; return; }
+    k.etat = 'annonce'; k.t = k.max = J.diff === 'mini' ? 2.6 : J.diff === 'facile' ? 2.2 : 1.7; k.sens = Math.random() < 0.5 ? 1 : -1; k.hor = Math.random() < 0.5;
+    k.ligne = k.hor ? h.ty : h.tx; k.vole = false;
+    // les pouvoirs du passage : trois différents, plus doux pour les petits
+    const choix = melanger(J.diff === 'mini' ? ['nuage', 'flaques', 'sosies'] : J.diff === 'facile' ? ['nuage', 'flaques', 'sosies', 'glace'] : ['nuage', 'flaques', 'sosies', 'glace', 'petard', 'reveil']).slice(0, J.diff === 'mini' ? 1 : J.diff === 'facile' ? 2 : 3);
+    const c0 = k.hor ? h.tx : h.ty;
+    k.lots = choix.map((q, i) => ({ q, en: c0 + k.sens * (i - (choix.length - 1) / 2) * 4.5 }));
+    alerte('L\'Éclair Masqué arrive ! Quitte sa ligne, ou rote quand il passe', 'pointe'); son('masque');
+    return;
+  }
+  if (k.etat === 'annonce') {
+    if (k.t > 0) return;
+    k.etat = 'passe'; k.c = k.sens > 0 ? -5 : (k.hor ? L.W : L.H) + 4; k.v = J.vBase * (J.diff === 'mini' ? 1.5 : J.diff === 'facile' ? 1.9 : 2.4); k.traine = []; k.tT = 0; k.cri = au(MASQUE_CRIS); son('turbo');
+    tVoix = 0; dire(k.cri, { pitch: 0.55, rate: 1.35, prio: true }); return;
+  }
+  // il file
+  k.c += k.sens * k.v * dt; k.tT -= dt;
+  const x = k.hor ? k.c : k.ligne, y = k.hor ? k.ligne : k.c; k.x = x; k.y = y;
+  if (k.tT <= 0) { k.tT = 0.03; k.traine.push([x, y]); if (k.traine.length > 7) k.traine.shift(); if (!CALME) particules.push({ type: 'zig', x: x + (Math.random() - 0.5) * 0.7, y: y + (Math.random() - 0.5) * 0.7, vx: 0, vy: 0, vie: 0.4, max: 0.4, col: Math.random() < 0.5 ? '#5ff0e0' : '#ffd23f', taille: 0.3 }); }
+  for (let i = k.lots.length - 1; i >= 0; i--) if ((k.c - k.lots[i].en) * k.sens >= 0) { const q = k.lots.splice(i, 1)[0].q; lacherMasque(q, Math.round(x), Math.round(y)); }
+  const hx = posX(h), hy = posY(h);
+  if (J.etat === 'jeu' && Math.hypot(hx - x, hy - y) < 0.95 && !k.vole) {
+    if (J.peur > 0) { demasquer(); return; }
+    if (h.invul <= 0) {
+      k.vole = true;
+      if (h.bouclier) toucher(MASQUE.nom);
+      else { J.jauge = 0; J.fievre *= 0.5; J.festin = null; h.invul = 1.2; texte('Il a volé ton rot !', hx, hy - 1, '#c9a7ff'); son('rate'); etincelles(hx, hy, '#7a3cf0', 18); J.secousse = Math.max(J.secousse, 0.5); }
+    }
+  }
+  if (k.sens > 0 ? k.c > (k.hor ? L.W : L.H) + 4 : k.c < -5) { k.etat = 'attente'; k.t = delaiMasque(); }
+}
+function lacherMasque(q, x, y) {
+  // la case libre la plus proche de son passage, jamais sur le joueur
+  const h = J.hero; let best = null, bd = 9;
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const cx = x + a, cy = y + b, d = Math.abs(a) + Math.abs(b); if (d < bd && libre(cx, cy) && Math.hypot(cx - posX(h), cy - posY(h)) > 2.2) { bd = d; best = [cx, cy]; } }
+  if (q === 'reveil') {
+    let n = 0; for (const e of J.ennemis) if (e.etat === 'chasse') { if (e.sonne > 0) n++; e.sonne = 0; e.pv.cd = Math.min(e.pv.cd, 1); }
+    texte(n ? 'Debout, les méchants !' : 'À l\'attaque !', clamp(x, 2, L.W - 3), clamp(y, 2, L.H - 2), '#ffd23f'); son('sirene'); return;
+  }
+  if (!best) return;
+  const bx = best[0], by = best[1]; etincelles(bx, by, '#c9a7ff', 14);
+  if (q === 'nuage') { lacherNuage(bx, by, 2, J.cfg.nuage * 0.8); son('pet'); }
+  else if (q === 'flaques') { for (const z of casesAutour(bx, by, 4, 3)) J.flaques.push({ x: z[0], y: z[1], t: 7, max: 7 }); son('pleurs'); }
+  else if (q === 'petard') { J.bombes.push({ fx: x, fy: y, x: bx, y: by, vol: 0.5, t: J.cfg.meche, max: J.cfg.meche, de: MASQUE.nom }); son('saut'); }
+  else if (q === 'glace') { for (const d of D4) if (libre(bx + d.x, by + d.y)) J.tirs.push({ type: 'glace', x: bx + d.x * 0.5, y: by + d.y * 0.5, dx: d.x, dy: d.y, v: J.cfg.vTir * 0.85, vie: 1.2, rot: 0, de: MASQUE.nom }); son('glace'); }
+  else if (q === 'sosies') { const l = J.ennemis.filter(e => e.etat !== 'maison' && !e.chef); for (let n = 0; n < 2 && l.length; n++) { const p = au(l); J.leurres.push({ perso: p.perso, leurre: true, mechant: true, slot: 9, etat: 'chasse', tx: bx, ty: by, dx: 0, dy: 0, p: 0, marche: Math.random() * 6, vie: 5, visage: p.visage, pv: { id: 'cache', phase: null } }); } son('cache'); }
+}
+function demasquer() {
+  const k = J.masque, x = clamp(k.x, 1, L.W - 2), y = clamp(k.y, 1, L.H - 2);
+  k.etat = 'attente'; k.t = delaiMasque() + 15; J.bourse += 15; exploit('demasque');
+  etincelles(x, y, '#ffd23f', 30); etincelles(x, y, '#5ff0e0', 20); fumee(x, y, '#7a3cf0'); J.ondes.push({ x, y, t: 0.6, max: 0.6, r: 3, col: '#ffd23f' }); J.secousse = Math.max(J.secousse, 0.9);
+  gain(1000, x, y, '#ffd23f'); son('etoile'); alerte('Éclair Masqué arrêté ! +15 pièces', 'defi'); appelerRenfort();
+}
+function dessinerLigneMasque(x0, x1, y0, y1, t) {
+  const k = J.masque; if (!k || k.etat !== 'annonce') return;
+  const m = S / 2, b = 0.5 + 0.5 * Math.sin(t * 16), p = k.ligne * S + m;
+  c.save(); c.globalAlpha = 0.16 + 0.2 * b; c.fillStyle = '#7a3cf0'; if (k.hor) c.fillRect(x0 * S, p - S * 0.5, (x1 - x0 + 1) * S, S); else c.fillRect(p - S * 0.5, y0 * S, S, (y1 - y0 + 1) * S);
+  // des zigzags dorés qui filent dans son sens
+  c.globalAlpha = 0.9; c.strokeStyle = '#ffd23f'; c.lineWidth = S * 0.09; c.lineJoin = 'round'; c.lineCap = 'round';
+  const a0 = k.hor ? x0 : y0, a1 = k.hor ? x1 : y1, gl = ((t * 6) % 3) * k.sens;
+  for (let a = a0 - 3 - ((a0 - 3) % 3); a <= a1 + 3; a += 3) { const u = (a + gl) * S + m, f = k.sens * S * 0.26; c.beginPath(); for (const q of [[-f, -S * 0.26], [f, 0], [-f, S * 0.26]]) { if (k.hor) c.lineTo(u + q[0], p + q[1]); else c.lineTo(p + q[1], u + q[0]); } c.stroke(); }
+  c.restore();
+}
+function dessinerMasque(t) {
+  const k = J.masque; if (!k || k.etat !== 'passe' || k.x == null) return;
+  const m = S / 2, R = S * 0.95, dx = k.hor ? k.sens : 0, dy = k.hor ? 0 : k.sens;
+  // sa traînée
+  (k.traine || []).forEach((q, i) => { c.globalAlpha = 0.08 + i * 0.07; c.fillStyle = i % 2 ? '#5ff0e0' : '#7a3cf0'; disque(c, q[0] * S + m, q[1] * S + m - S * 0.2, R * (0.5 + i * 0.06)); }); c.globalAlpha = 1;
+  const px = k.x * S + m, py = k.y * S + m - S * 0.2;
+  c.fillStyle = 'rgba(0,0,0,.28)'; ovale(c, px, py + S * 1.1, R * 0.8, R * 0.22);
+  c.save(); c.translate(px, py); c.lineJoin = 'round'; c.lineCap = 'round';
+  // l'écharpe qui vole derrière lui
+  c.strokeStyle = '#0c5a57'; c.lineWidth = R * 0.42; for (let z = 0; z < 2; z++) { c.beginPath(); c.moveTo(-dx * R * 0.4, R * 0.62 - dy * R * 0.4); for (let j = 1; j <= 5; j++) { const w = Math.sin(t * 26 + j * 1.1) * R * 0.16 * j * 0.6; c.lineTo(-dx * R * (0.4 + j * 0.42) + (dy ? w : 0), R * 0.62 - dy * R * (0.4 + j * 0.42) + (dx ? w : 0)); } c.stroke(); c.strokeStyle = '#2fd6c4'; c.lineWidth = R * 0.3; }
+  // corps, puis tête masquée
+  c.strokeStyle = '#1d0b45'; c.lineWidth = R * 0.07; c.fillStyle = '#7a3cf0'; c.beginPath(); c.ellipse(0, R * 0.95, R * 0.5, R * 0.36, 0, 0, TAU); c.fill(); c.stroke();
+  c.rotate(dx * 0.14); c.fillStyle = '#7a3cf0'; c.beginPath(); c.arc(0, 0, R * 0.9, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = '#34127a'; c.beginPath(); c.ellipse(0, -R * 0.08, R * 0.82, R * 0.36, 0, 0, TAU); c.fill();
+  c.fillStyle = '#ffffff'; for (const s of [-1, 1]) { c.save(); c.translate(s * R * 0.34 + dx * R * 0.06, -R * 0.08 + dy * R * 0.06); c.rotate(s * 0.35); c.beginPath(); c.ellipse(0, 0, R * 0.24, R * 0.15, 0, 0, TAU); c.fill(); c.restore(); }
+  c.strokeStyle = '#ffffff'; c.lineWidth = R * 0.08; c.beginPath(); c.arc(0, R * 0.3, R * 0.34, 0.25, Math.PI - 0.25); c.stroke();
+  // l'éclair doré sur le front
+  c.fillStyle = '#ffd23f'; c.strokeStyle = '#1d0b45'; c.lineWidth = R * 0.05; c.beginPath(); for (const q of [[0.1, -1.32], [-0.26, -0.68], [-0.02, -0.7], [-0.12, -0.34], [0.28, -0.88], [0.04, -0.86], [0.24, -1.28]]) c.lineTo(q[0] * R, q[1] * R); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+
+// ---------- Version 7.4 : le renfort de la famille ----------
+// À la dernière vie (une fois par ville) ou quand l'Éclair Masqué est arrêté, un frère, une sœur ou un cousin vient tourner autour du héros et assomme ceux qui approchent.
+function appelerRenfort() {
+  const h = J.hero, pris = J.ennemis.map(e => e.perso.id), dispo = tous().filter(p => p.id !== h.perso.id && pris.indexOf(p.id) < 0); if (!dispo.length) return;
+  const freres = dispo.filter(p => h.perso.famille && p.famille === h.perso.famille), p = au(freres.length ? freres : dispo);
+  teteDe(p); const d = J.diff === 'mini' ? 13 : J.diff === 'facile' ? 11 : 9;
+  J.renfort = { perso: p, t: d, max: d, a: Math.random() * TAU, x: posX(h), y: posY(h), bulle: 1.8 };
+  exploit('renfort'); alerte(p.nom + ' vient t\'aider !', 'defi'); son('couronne'); parler(p, 'J\'arrive !', true);
+}
+function majRenfort(dt) {
+  const r = J.renfort, h = J.hero; if (!r) return;
+  r.t -= dt; r.a += dt * 3.4; if (r.bulle > 0) r.bulle -= dt;
+  const hx = posX(h), hy = posY(h), kx = hx + Math.cos(r.a) * 1.35, ky = hy + Math.sin(r.a) * 1.1, f = Math.min(1, dt * 9);
+  r.x += (kx - r.x) * f; r.y += (ky - r.y) * f;
+  for (const e of J.ennemis) if (e.etat === 'chasse' && !(e.sonne > 0) && !(e.haut > 0.2) && Math.hypot(posX(e) - hx, posY(e) - hy) < 2.1) {
+    annulerPouvoir(e); e.sonne = e.chef ? 1.3 : 2.6; crier(e, au(['Aïe !', 'Pas à deux contre un !', 'Oh non !'])); r.x = posX(e); r.y = posY(e);
+    gain(50, posX(e), posY(e) - 0.5, r.perso.couleur); etincelles(posX(e), posY(e), r.perso.couleur, 18); son('ploc'); J.stats.assommes++;
+  }
+  if (r.t <= 0) { fumee(r.x, r.y, r.perso.couleur); texte('À plus !', r.x, r.y - 0.6, '#ffffff'); J.renfort = null; }
+}
+function dessinerRenfort(t) {
+  const r = J.renfort; if (!r || (r.t < 2 && Math.floor(t * 7) % 2)) return;
+  const m = S / 2, px = r.x * S + m, py = r.y * S + m, tt = sprites.tetes[r.perso.id]; if (!tt) return;
+  const d = S * 1.2; c.globalAlpha = 0.7; c.drawImage(sprites.halo, px - d, py - d - S * 0.2, d * 2, d * 2); c.globalAlpha = 1;
+  dessinerPerso(px, py, { tete: tt.choix, couleur: r.perso.couleur, anneau: '#7bd65a', marche: t * 9, ech: 0.72, haut: 0.25 + Math.sin(t * 6) * 0.08 });
+}
+
 // ---------- Le profil du joueur, la boutique, les trophées ----------
 function afficherProfil() {
   const bloc = $('#bloc-profil'), p0 = J.heroId && persoDe(J.heroId);
@@ -3690,9 +3909,10 @@ function ouvrirFenetre(type) {
   const p0 = persoDe(J.heroId); if (!p0) return;
   const f = $('#fenetre'), haut = f.hidden ? 0 : f.scrollTop, p = profil(p0.id), n = niveauDe(p.xp), c = p.cumul;
   fenetreType = type;
-  const titres = { boutique: 'La boutique de ' + p0.nom, trophees: 'Les trophées de ' + p0.nom, stats: 'Les chiffres de ' + p0.nom, carnet: 'Le carnet de tournée de ' + p0.nom };
-  let h = '<h2>' + echapper(titres[type]) + '<span class="bourse">' + PIECE + p.pieces.toLocaleString('fr-FR') + '</span><button type="button" class="bouton second fermer" data-fermer>Fermer</button></h2>';
-  if (type === 'boutique') {
+  const titres = { boutique: 'La boutique de ' + p0.nom, trophees: 'Les trophées de ' + p0.nom, stats: 'Les chiffres de ' + p0.nom, carnet: 'Le carnet de tournée de ' + p0.nom, voix: 'Le studio des voix' };
+  let h = '<h2>' + echapper(titres[type]) + (type === 'voix' ? '' : '<span class="bourse">' + PIECE + p.pieces.toLocaleString('fr-FR') + '</span>') + '<button type="button" class="bouton second fermer" data-fermer>Fermer</button></h2>';
+  if (type === 'voix') h += pageVoix();
+  else if (type === 'boutique') {
     h += '<p class="petit">Chaque ville rapporte des pièces : une pièce pour 100 points (moins vite au-delà de 10 000), plus les étoiles, les missions du jour, les trophées et le défi du jour.</p><h3>Atouts</h3><div class="rayon">';
     for (const id of Object.keys(ATOUTS)) {
       const a = ATOUTS[id], niv = p.ach[id] || 0, max = a.prix.length;
@@ -3786,6 +4006,14 @@ $('#fenetre').addEventListener('click', ev => {
   if (!garde) { const q = document.createElement('p'); q.className = 'petit souci'; q.textContent = 'La tablette n\'a plus de place : ce choix n\'a pas pu être gardé.'; $('#fenetre-boite').insertBefore(q, $('#fenetre-boite').children[1] || null); }
 });
 window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fenetre').hidden) fermerFenetre(); });
+$('#fenetre').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-enreg],[data-ecouter],[data-effacer],[data-voix-bascule]'); if (!b) return;
+  initSon();
+  if (b.dataset.enreg) enregistrerVoix(b.dataset.enreg);
+  else if (b.dataset.ecouter) jouerVoix(b.dataset.ecouter);
+  else if (b.dataset.effacer) { delete mesVoix[b.dataset.effacer]; delete tampons[b.dataset.effacer]; ecrire(CLE_VOIX, mesVoix); ouvrirFenetre('voix'); }
+  else { voixOn = !voixOn; if (!voixOn) taire(); const m = lire(CLE, {}) || {}; m.voix = voixOn; ecrire(CLE, m); ouvrirFenetre('voix'); if (voixOn) dire('Les voix sont là !', { pitch: 1.4 }); }
+});
 $('#tournee').addEventListener('click', ev => { const b = ev.target.closest('[data-depart]'); if (!b) return; J.depart = +b.dataset.depart; afficherTournee(); });
 function afficherCartes() {
   const box = $('#cartes'), mm = lire(CLE, {}) || {}; box.innerHTML = '';
@@ -3817,7 +4045,7 @@ function afficherCartes() {
 }
 $('#cartes').addEventListener('click', ev => {
   const ret = ev.target.closest('[data-retirer]');
-  if (ret) { ev.stopPropagation(); const id = ret.dataset.retirer; invites = invites.filter(p => p.id !== id); sauverInvites(); { const m = lire(CLE, {}) || {}; if (estObjet(m.profils) && m.profils[id]) { delete m.profils[id]; ecrire(CLE, m); } } if (J.heroId === id) J.heroId = null; J.selection = J.selection.filter(x => x !== id); afficherCartes(); afficherModes(); return; }
+  if (ret) { ev.stopPropagation(); const id = ret.dataset.retirer; invites = invites.filter(p => p.id !== id); sauverInvites(); if (mesVoix[id]) { delete mesVoix[id]; ecrire(CLE_VOIX, mesVoix); } { const m = lire(CLE, {}) || {}; if (estObjet(m.profils) && m.profils[id]) { delete m.profils[id]; ecrire(CLE, m); } } if (J.heroId === id) J.heroId = null; J.selection = J.selection.filter(x => x !== id); afficherCartes(); afficherModes(); return; }
   if (ev.target.closest('#ouvrir-ajout')) { ouvrirAjout(); return; }
   const b = ev.target.closest('.carte[data-id]'); if (!b) return;
   if (J.mode === 'tournoi') { const id = b.dataset.id, k = J.selection.indexOf(id); if (k >= 0) J.selection.splice(k, 1); else if (J.selection.length < 6) J.selection.push(id); if (!J.heroId) J.heroId = id; afficherCartes(); afficherModes(); return; }
@@ -3903,7 +4131,7 @@ Promise.all(tous().map(preparerPortrait)).then(() => {
 });
 
 // Pour les essais : avancer le jeu à la main (un onglet en arrière-plan fige requestAnimationFrame).
-window.__sema = { missionsDuJour, TOUS_LIEUX, choisirDiff, afficherProfil, frapperChef, majSurvie, profil, verser, defiJour, SUCCES, ATOUTS, CHAPEAUX, TRAINEES, TRAMS, MODES, ouvrirFenetre, fermerFenetre, nouvellePartie, majTram, prendreBonus, manger, creerLaby, afficherCartes, afficherRecord, gagner, niveauDe, J, DIFFS, POUVOIRS, THEMES, VILLES, LIEUX, ROT_HEROS, etape, roter, PERSOS, lancerMeteo, porteLieu, multi, chauffer, majHud, versCase, carteGuide, noterRecord, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
+window.__sema = { majMasque, demasquer, appelerRenfort, majRenfort, pageVoix, lacherMasque, voix: () => ({ voixFr: voixFr && voixFr.name, voixOn, n: Object.keys(mesVoix).length }), missionsDuJour, TOUS_LIEUX, choisirDiff, afficherProfil, frapperChef, majSurvie, profil, verser, defiJour, SUCCES, ATOUTS, CHAPEAUX, TRAINEES, TRAMS, MODES, ouvrirFenetre, fermerFenetre, nouvellePartie, majTram, prendreBonus, manger, creerLaby, afficherCartes, afficherRecord, gagner, niveauDe, J, DIFFS, POUVOIRS, THEMES, VILLES, LIEUX, ROT_HEROS, etape, roter, PERSOS, lancerMeteo, porteLieu, multi, chauffer, majHud, versCase, carteGuide, noterRecord, pas, dessiner, vouloir, aller: n => { fermerPanneau(); J.niveau = n; preparerNiveau(); }, laby: () => L, pos: e => [posX(e), posY(e)], libre: (x, y) => libre(x, y), toucher, couronner, dims: () => ({ S, T, F, dpr, vw, vh, cw: cv.width, ch: cv.height, cam: { x: cam.x, y: cam.y } }) };
 })();
 
 </script>
